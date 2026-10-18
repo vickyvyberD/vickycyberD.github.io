@@ -1,0 +1,9 @@
+{
+  "name": "second-brain",
+  "version": "0.1.0",
+  "description": "Watches how Claude works: logs every tool call, flags risky ones, blocks credential reads, and ends each turn with a question that makes you think.",
+  "author": {
+    "name": "vickyvyberD"
+  },
+  "types": "./types/index.d.ts"
+}
