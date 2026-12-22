@@ -6,6 +6,19 @@
   <title>Ohm R Vignesh — UX Developer & Frontend Engineer</title>
   <meta name="description" content="Portfolio of Ohm R Vignesh — JavaScript/React specialist fusing AI-enabled workflows with UX rigor." />
 
+  <!-- Social preview. og:url and og:image must be full addresses: change both if the repo or domain is renamed. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Ohm R Vignesh" />
+  <meta property="og:title" content="Ohm R Vignesh — UX Developer &amp; Frontend Engineer" />
+  <meta property="og:description" content="JavaScript/React specialist fusing AI-enabled workflows with UX rigor. Three projects to open: a boss-rush game, an animated series and a visual novel." />
+  <meta property="og:url" content="https://vickyvyberd.github.io/vickycyberD.github.io/" />
+  <meta property="og:image" content="https://vickyvyberd.github.io/vickycyberD.github.io/assets/work/og-card.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Ohm R Vignesh, UX Developer and Frontend Engineer, beside stills from RIFTBLADE, Sunderwood and Rishta Simulator." />
+  <meta name="twitter:card" content="summary_large_image" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:ital,wght@0,300;0,400;0,700;1,400&display=swap" rel="stylesheet" />
 
@@ -148,12 +161,13 @@
       text-transform: uppercase;
       transition: color .3s;
       position: relative;
+      padding-block: 15px;   /* 44px+ target; inline padding, so the bar keeps its height */
     }
 
     .nav-links a::after {
       content: '';
       position: absolute;
-      bottom: -4px; left: 0;
+      bottom: 11px; left: 0;
       width: 0; height: 1px;
       background: var(--cyan);
       transition: width .3s;
@@ -161,6 +175,21 @@
 
     .nav-links a:hover { color: var(--cyan); }
     .nav-links a:hover::after { width: 100%; }
+
+    /* ─── FOCUS + SCREEN-READER TEXT ─────────── */
+    a:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 4px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
 
     /* ─── HERO ───────────────────────────────── */
     #hero {
@@ -477,6 +506,133 @@
       transform: scale(1.05);
     }
 
+    /* ─── WORK ───────────────────────────────── */
+    #work .section-title { margin-bottom: 20px; }
+
+    /* like the intro gate: the heading is only hidden when its reveal can actually run */
+    #work:not(.reveal) .section-label,
+    #work:not(.reveal) .section-title { opacity: 1; transform: none; }
+
+    .work-intro {
+      max-width: 60ch;
+      margin-bottom: 56px;
+      font-size: 1.05rem;
+      line-height: 1.8;
+      color: var(--muted);
+    }
+
+    .work-item {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: border-color .3s, box-shadow .3s;
+    }
+
+    .work-item + .work-item { margin-top: 40px; }
+
+    .work-item:hover {
+      border-color: rgba(0,245,255,0.35);
+      box-shadow: 0 20px 56px rgba(0,245,255,0.07);
+    }
+
+    .work-top {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+    }
+
+    .work-shot {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg2);
+    }
+
+    .work-shot img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      transition: transform .5s cubic-bezier(.2,.7,.2,1);
+    }
+
+    .work-shot:hover img { transform: scale(1.03); }
+
+    /* the whole picture opens the project; the labelled button is the keyboard and screen-reader route */
+    .work-shot-link { position: absolute; inset: 0; }
+
+    .work-head {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 32px 36px;
+    }
+
+    .work-kind {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .work-name {
+      font-size: clamp(1.6rem, 3vw, 2.1rem);
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      line-height: 1.15;
+      margin-bottom: 14px;
+    }
+
+    .work-hook {
+      font-size: 1.08rem;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .work-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .work-links a {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 46px;
+      padding-inline: 22px;
+      scroll-margin-block: 110px 40px;   /* keep a focused link clear of the fixed nav */
+    }
+
+    .work-links svg { flex-shrink: 0; }
+
+    .work-case {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--border);
+    }
+
+    .work-case > div { padding: 24px 24px 28px; }
+    .work-case > div + div { border-left: 1px solid var(--border); }
+
+    .work-case dt {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .work-case dd {
+      font-size: 0.88rem;
+      line-height: 1.65;
+      text-wrap: pretty;
+      color: var(--muted);
+    }
+
+    /* one emphasised cell per project: the decision is what a hiring manager is looking for */
+    .work-case .is-key dt { color: var(--cyan); }
+    .work-case .is-key dd { color: var(--text); }
+
     /* ─── EXPERIENCE TIMELINE ─────────────────── */
     .timeline {
       position: relative;
@@ -666,6 +822,8 @@
       gap: 16px;
       justify-content: center;
       flex-wrap: wrap;
+      max-width: 500px;   /* four links sit as two rows of two */
+      margin-inline: auto;
       opacity: 0;
       transform: translateY(20px);
     }
@@ -711,11 +869,20 @@
     /* ─── RESPONSIVE ─────────────────────────── */
     @media (max-width: 900px) {
       .about-grid { grid-template-columns: 1fr; gap: 48px; }
+      .nav-links { gap: 2.8vw; }
+      .work-top { grid-template-columns: 1fr; }
+      .work-head { padding: 28px 24px 32px; }   /* lines up with the case-study text below */
+    }
+
+    @media (min-width: 681px) and (max-width: 900px) {
+      .work-case { grid-template-columns: 1fr 1fr; }
+      .work-case > div:nth-child(3) { border-left: 0; }
+      .work-case > div:nth-child(n+3) { border-top: 1px solid var(--border); }
     }
 
     @media (max-width: 680px) {
       nav { padding: 16px 24px; }
-      .nav-links { display: none; }
+      .nav-links li:not(.nav-keep) { display: none; }
       .section-wrap { padding: 88px 24px; }
       #contact { padding: 88px 24px; }
       footer { padding: 28px 24px; }
@@ -723,6 +890,21 @@
       .timeline { padding-left: 28px; }
       .tl-dot { left: -34px; }
       .tl-card { padding: 24px 20px; }
+      .work-intro { margin-bottom: 40px; }
+      .work-item + .work-item { margin-top: 28px; }
+      .work-head { padding: 24px 20px 28px; }
+      .work-links a { flex: 1 1 auto; justify-content: center; }
+      .work-case { grid-template-columns: 1fr; padding: 4px 20px 24px; }
+      .work-case > div { padding: 20px 0 0; }
+      .work-case > div + div { border: 0; }
+      .work-case dt { margin-bottom: 4px; }
+      .work-case dd { font-size: 0.92rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .work-item, .work-shot img, .work-links a { transition: none; }
+      .work-shot:hover img, .work-links a:hover { transform: none; }
     }
 
     /* ─── GLITCH ON NAME ─────────────────────── */
@@ -833,6 +1015,7 @@
     <ul class="nav-links">
       <li><a href="#about">About</a></li>
       <li><a href="#skills">Skills</a></li>
+      <li class="nav-keep"><a href="#work">Work</a></li>
       <li><a href="#experience">Experience</a></li>
       <li><a href="#awards">Awards</a></li>
       <li><a href="#contact">Contact</a></li>
@@ -849,7 +1032,7 @@
       </h1>
       <p class="hero-tagline" id="tagline">JavaScript/React specialist fusing AI-enabled workflows with UX rigor to ship experiences that perform and delight.</p>
       <div class="hero-ctas">
-        <a href="#experience" class="btn-primary">View Work</a>
+        <a href="#work" class="btn-primary">View Work</a>
         <a href="mailto:vigneshv166@gmail.com" class="btn-ghost">Let's Talk</a>
       </div>
     </div>
@@ -934,6 +1117,133 @@
       </div>
     </div>
   </div>
+
+  <!-- ── WORK ───────────────────────────────── -->
+  <section id="work" class="section-wrap" aria-labelledby="work-title">
+    <div class="section-label">Selected Work</div>
+    <h2 class="section-title" id="work-title">Projects you can<br><span class="gradient-text">open right now</span></h2>
+    <p class="work-intro">I made two games and an animated series, with Claude as an AI collaborator.</p>
+
+    <article class="work-item" aria-labelledby="work-riftblade">
+      <div class="work-top">
+        <div class="work-shot">
+          <img src="assets/work/riftblade-1200.webp"
+               srcset="assets/work/riftblade-720.webp 720w, assets/work/riftblade-1200.webp 1200w"
+               sizes="(max-width: 680px) calc(100vw - 50px), (max-width: 900px) calc(100vw - 130px), 585px"
+               width="1200" height="675" loading="lazy" decoding="async"
+               alt="A swordsman in a straw hat faces the Storm Sovereign, a crowned purple boss, as a ring of projectiles spreads across the arena." />
+          <a class="work-shot-link" href="https://riftblade.netlify.app" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+        </div>
+        <div class="work-head">
+          <p class="work-kind">Browser game</p>
+          <h3 class="work-name" id="work-riftblade">RIFTBLADE</h3>
+          <p class="work-hook">A boss rush where the bosses study how you fight, then come back with an answer.</p>
+          <div class="work-links">
+            <a href="https://riftblade.netlify.app" target="_blank" rel="noopener" class="btn-primary">Play RIFTBLADE <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg><span class="sr-only">(opens in a new tab)</span></a>
+            <a href="https://github.com/vickyvyberD/riftblade" target="_blank" rel="noopener" class="btn-ghost">View code <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg><span class="sr-only">for RIFTBLADE on GitHub (opens in a new tab)</span></a>
+          </div>
+        </div>
+      </div>
+      <dl class="work-case">
+        <div>
+          <dt>Problem</dt>
+          <dd>A player with one strong habit never has to learn a second. These bosses needed to notice the habit and answer it.</dd>
+        </div>
+        <div class="is-key">
+          <dt>Key decision</dt>
+          <dd>Three Wardens read your dashes, spacing and favourite element, then learn a counter. Each counter is announced before the next fight, along with how to beat it.</dd>
+        </div>
+        <div>
+          <dt>Hard part</dt>
+          <dd>Teaching the shield break the game is built on. Telemetry showed 30 player attempts and no successes, so in round one the weak spot no longer spins, and the element you need now pulses.</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>Live, with touch and keyboard controls. Nine fights and seven weapons, all in one HTML file.</dd>
+        </div>
+      </dl>
+    </article>
+
+    <article class="work-item" aria-labelledby="work-sunderwood">
+      <div class="work-top">
+        <div class="work-shot">
+          <img src="assets/work/sunderwood-1200.webp"
+               srcset="assets/work/sunderwood-720.webp 720w, assets/work/sunderwood-1200.webp 1200w"
+               sizes="(max-width: 680px) calc(100vw - 50px), (max-width: 900px) calc(100vw - 130px), 585px"
+               width="1200" height="675" loading="lazy" decoding="async"
+               alt="Three pixel-art characters at sunset watch a copper pickaxe float above a glowing alchemy ring." />
+          <a class="work-shot-link" href="https://vickyvyberd.github.io/sunderwood-2d/" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+        </div>
+        <div class="work-head">
+          <p class="work-kind">Animated series</p>
+          <h3 class="work-name" id="work-sunderwood">Sunderwood</h3>
+          <p class="work-hook">An original pixel-art series about alchemy and what it costs, with the art, animation, score and dubbing all made in code.</p>
+          <div class="work-links">
+            <a href="https://vickyvyberd.github.io/sunderwood-2d/" target="_blank" rel="noopener" class="btn-primary">Watch Sunderwood <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg><span class="sr-only">(opens in a new tab)</span></a>
+            <a href="https://github.com/vickyvyberD/sunderwood-2d" target="_blank" rel="noopener" class="btn-ghost">View code <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg><span class="sr-only">for Sunderwood on GitHub (opens in a new tab)</span></a>
+          </div>
+        </div>
+      </div>
+      <dl class="work-case">
+        <div>
+          <dt>Problem</dt>
+          <dd>Every episode has to work in English and Tamil, in widescreen and as a vertical cut for Shorts, from one set of animation.</dd>
+        </div>
+        <div class="is-key">
+          <dt>Key decision</dt>
+          <dd>The soundtrack is the clock. Every frame is worked out from the audio’s current time, so picture and voice can’t drift apart.</dd>
+        </div>
+        <div>
+          <dt>Hard part</dt>
+          <dd>Tamil lines run longer: episode one is 6:16 in Tamil and 5:23 in English. Each dub has its own timing, and switching languages keeps you at the same moment in the story.</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>Four of seven episodes are finished, and the last three are outlined. The original work is free to reuse under CC0.</dd>
+        </div>
+      </dl>
+    </article>
+
+    <article class="work-item" aria-labelledby="work-rishta-simulator">
+      <div class="work-top">
+        <div class="work-shot">
+          <img src="assets/work/rishta-simulator-1200.webp"
+               srcset="assets/work/rishta-simulator-720.webp 720w, assets/work/rishta-simulator-1200.webp 1200w"
+               sizes="(max-width: 680px) calc(100vw - 50px), (max-width: 900px) calc(100vw - 130px), 585px"
+               width="1200" height="675" loading="lazy" decoding="async"
+               alt="A worried mother in her kitchen says: I just want to see you settled. Is that a crime? Meters above track Mummy, Sanity and Kalesh." />
+          <a class="work-shot-link" href="https://rishta-simulator.netlify.app" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a>
+        </div>
+        <div class="work-head">
+          <p class="work-kind">Visual novel</p>
+          <h3 class="work-name" id="work-rishta-simulator">Rishta Simulator</h3>
+          <p class="work-hook">A satirical visual novel about surviving a rishta, an arranged-marriage proposal, in ten Indian cities.</p>
+          <div class="work-links">
+            <a href="https://rishta-simulator.netlify.app" target="_blank" rel="noopener" class="btn-primary">Play Rishta Simulator <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 9 9 3M4 3h5v5"/></svg><span class="sr-only">(opens in a new tab)</span></a>
+          </div>
+        </div>
+      </div>
+      <dl class="work-case">
+        <div>
+          <dt>Problem</dt>
+          <dd>The original script was written for Delhi and Mumbai. A family in Chennai talks, eats and matches horoscopes differently.</dd>
+        </div>
+        <div class="is-key">
+          <dt>Key decision</dt>
+          <dd>One story with a city layer on top. Each layer swaps words, places and even rules: Delhi scores horoscopes out of 36, Chennai out of 10.</dd>
+        </div>
+        <div>
+          <dt>Hard part</dt>
+          <dd>Writing ten cities from public sources, news and friends’ feedback, not from inside every community. The game says so and asks players to report mistakes.</dd>
+        </div>
+        <div>
+          <dt>Status</dt>
+          <dd>Live and free to play, with keyboard and screen-reader support. 120 proposals, 12 endings and nine chapters, one of them added after a playtest.</dd>
+        </div>
+      </dl>
+    </article>
+
+  </section>
 
   <!-- ── EXPERIENCE ─────────────────────────── -->
   <div id="experience" class="section-wrap">
@@ -1081,6 +1391,10 @@
       <a href="https://www.linkedin.com/in/vickycyberv/" target="_blank" rel="noopener" class="c-link">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
         LinkedIn
+      </a>
+      <a href="https://github.com/vickyvyberD" target="_blank" rel="noopener" class="c-link">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        <span>GitHub<span class="sr-only"> (opens in a new tab)</span></span>
       </a>
       <a href="tel:+918384039750" class="c-link">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.61 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.08 6.08l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
@@ -1334,6 +1648,17 @@
       });
     });
 
+    /* work projects: nothing here is hidden if motion is reduced or this script never runs */
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.getElementById('work').classList.add('reveal');
+      gsap.utils.toArray('.work-item').forEach(item => {
+        gsap.from(item, {
+          scrollTrigger: { trigger: item, start: 'top 88%' },
+          opacity: 0, y: 32, duration: 0.7, ease: 'power3.out'
+        });
+      });
+    }
+
     /* timeline items */
     gsap.utils.toArray('.tl-item').forEach((item, i) => {
       gsap.to(item, {
@@ -1365,7 +1690,7 @@
       start: 80,
       onUpdate(self) {
         const nav = document.getElementById('nav');
-        nav.style.padding = self.progress > 0 ? '12px 64px' : '22px 64px';
+        nav.style.paddingBlock = self.progress > 0 ? '12px' : '';   /* sides stay with the CSS breakpoints */
       }
     });
   </script>
