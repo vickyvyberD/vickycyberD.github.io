@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sample company profile: Kinnow Cartons</title>
+<meta name="description" content="A sample one-page company profile by Ohm R Vignesh. Kinnow Cartons is a made-up company.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:400 800;font-stretch:75% 100%;font-display:swap}
+:root{color-scheme:light;--kraft:#d9ae7c;--ink:#2b190c;--fruit:#c23d07;--gut:max(20px,calc((100vw - 1040px)/2))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:400 17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+h1,h2{font-weight:800;font-stretch:75%;line-height:1;margin:0;text-wrap:balance}
+h1{font-size:clamp(48px,8vw,92px);letter-spacing:-.015em}h2{font-size:30px;margin-bottom:12px}
+p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}a{color:inherit;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--fruit);outline-offset:3px}
+.bar{padding:10px var(--gut);display:flex;flex-wrap:wrap;gap:4px 24px;justify-content:space-between;align-items:center;background:var(--ink);color:#fff;font-size:16px}
+.bar a{min-height:44px;display:flex;align-items:center;font-weight:600}
+.cover{background:var(--kraft);padding:clamp(28px,4vw,48px) var(--gut) 0}
+.cover p{font-size:clamp(19px,2.2vw,24px);line-height:1.35;max-width:36ch;margin-top:12px}
+.cover svg{display:block;width:100%;height:auto;margin-top:24px}
+.cut{fill:#e9c599;stroke:var(--ink);stroke-width:2}.fold{stroke:var(--ink);stroke-width:1.6;stroke-dasharray:7 5;fill:none}
+.dim{stroke:var(--ink);stroke-width:1.4;fill:none}.t{font:600 13px Archivo,Arial,sans-serif;fill:var(--ink);text-anchor:middle}
+.nums{background:var(--fruit);color:#fff;padding:22px var(--gut);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.nums b{display:block;font-weight:800;font-stretch:75%;font-size:clamp(32px,4.4vw,48px);line-height:1}
+.body{padding:clamp(32px,4vw,48px) var(--gut);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px clamp(28px,5vw,64px)}
+.rows>*{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr);gap:12px;padding:9px 0;border-top:1.5px solid var(--ink)}
+.rows b,.rows dt{font-weight:700}
+.end{background:var(--kraft);padding:26px var(--gut)}
+@media(max-width:700px){.body{grid-template-columns:minmax(0,1fr)}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.t{font-size:19px}}
+@media(max-width:420px){.rows>*{grid-template-columns:minmax(0,1fr);gap:0}}
+@page{size:A4;margin:0}
+@media print{:root{--gut:14mm}body{font-size:10.5pt;display:flex;flex-direction:column;height:296mm}main{flex:1;display:flex;flex-direction:column}.bar{font-size:9pt;padding-block:2.5mm}.bar a{display:none}.cover{padding-top:8mm}h1{font-size:44pt}.cover p{font-size:14pt;margin-top:2mm}.cover svg{width:78%;margin:4mm auto 0}.nums{padding-block:5mm;grid-template-columns:repeat(4,minmax(0,1fr))}.nums b{font-size:25pt}h2{font-size:17pt;margin-bottom:2mm}.body{flex:1;grid-template-columns:repeat(2,minmax(0,1fr));align-content:space-evenly;padding-block:4mm;gap:5mm 11mm}.rows>*{padding-block:1.2mm;grid-template-columns:minmax(0,7.5em) minmax(0,1fr)}.end{padding-block:5mm}.t{font-size:13px}}
+</style>
+</head>
+<body>
+<header class="bar"><span>Sample by Ohm R Vignesh. Kinnow Cartons is a made-up company, and so is every fact below.</span><a href="index.html#contact">Ask for a profile like this</a></header>
+<main>
+<div class="cover">
+  <h1>Kinnow Cartons</h1>
+  <p>Printed corrugated boxes for food packers and garment exporters around Faridabad.</p>
+  <svg viewBox="0 0 780 372" role="img" aria-label="The flat cutting pattern of a carton, 360 by 240 by 340 millimetres, with fold lines, a printed kinnow fruit and arrows showing which way is up">
+    <path class="cut" d="M66 112 94 98V270L66 256ZM94 98V40H270V98H278V40H390V98H398V40H574V98H582V40H694V98 270 328H582V270H574V328H398V270H390V328H278V270H270V328H94V270Z"/>
+    <path class="fold" d="M94 98H694M94 270H694M94 98V270M274 98V270M394 98V270M578 98V270"/>
+    <g><circle cx="182" cy="164" r="38" fill="#c23d07"/><path d="M184 128c4-14 18-20 32-17-3 13-17 20-32 17Z" fill="#2b190c"/><text x="182" y="246" style="font:800 40px Archivo,Arial,sans-serif;font-stretch:75%;fill:#2b190c;text-anchor:middle">KINNOW</text></g>
+    <g><circle cx="486" cy="164" r="38" fill="#c23d07"/><path d="M488 128c4-14 18-20 32-17-3 13-17 20-32 17Z" fill="#2b190c"/><text x="486" y="246" style="font:800 40px Archivo,Arial,sans-serif;font-stretch:75%;fill:#2b190c;text-anchor:middle">KINNOW</text></g>
+    <g fill="#2b190c"><path d="M308 222V174H297L314 148 331 174H320V222ZM348 222V174H337L354 148 371 174H360V222Z"/><path d="M294 230h80v5h-80z"/></g>
+    <g fill="#2b190c"><path d="M610 222V174H599L616 148 633 174H622V222ZM650 222V174H639L656 148 673 174H662V222Z"/><path d="M596 230h80v5h-80z"/></g>
+    <path class="dim" d="M94 22H274M94 15V29M274 15V29M278 22H394M394 15V29M278 15V29M720 98V270M713 98H727M713 270H727"/>
+    <text class="t" x="184" y="14">360 mm</text><text class="t" x="336" y="14">240 mm</text><text class="t" x="750" y="189">340</text>
+  </svg>
+</div>
+<div class="nums"><div><b>2011</b>year we started</div><div><b>18,000</b>boxes made a day</div><div><b>46</b>people on the floor</div><div><b>4 days</b>from order to truck</div></div>
+<div class="body">
+  <section><h2>What we make</h2>
+    <ul class="rows"><li><b>3-ply cartons</b><span>Shirts, papad, dry snacks</span></li><li><b>5-ply cartons</b><span>Fruit, glass jars, export garments</span></li><li><b>7-ply cartons</b><span>Machine parts up to 60 kg</span></li><li><b>Printing</b><span>Up to four colours, straight on the board</span></li></ul></section>
+  <section><h2>Why buyers stay</h2>
+    <p>We weigh and crush-test one box from every bundle, and the result goes on the invoice. If a batch fails, we remake it before it leaves the gate.</p>
+    <p style="margin-top:12px">Small orders are welcome. The smallest run is 500 boxes, so a new brand can start with printed cartons.</p></section>
+  <section><h2>How an order runs</h2>
+    <ol class="rows"><li><b>Day 1</b><span>You send the product, or its size and weight</span></li><li><b>Day 2</b><span>We send a plain sample box to try</span></li><li><b>Day 3</b><span>You approve the print, we run the job</span></li><li><b>Day 4</b><span>Boxes are tested, bundled and loaded</span></li></ol></section>
+  <section><h2>Company details</h2>
+    <dl class="rows"><div><dt>Business type</dt><dd>Partnership firm</dd></div><div><dt>Works</dt><dd>Sector 24, Faridabad, Haryana</dd></div><div><dt>GST number</dt><dd>Yours goes here</dd></div><div><dt>Certificates</dt><dd>Yours go here, with dates</dd></div></dl></section>
+</div>
+<div class="end"><h2 style="margin:0">Send us your product. We will send back a box that fits.</h2></div>
+</main>
+</body>
+</html>
