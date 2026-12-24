@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found: Ohm R Vignesh</title>
+<meta name="description" content="There is no page at this address.">
+<meta name="robots" content="noindex">
+<script>
+// GitHub shows this page for any wrong address, however deep, so point the links at the site's own root
+if (/github\.io$/.test(location.hostname)) {
+  const b = document.createElement('base'), m = location.pathname.match(/^\/[^/]+\.github\.io\//i);
+  b.href = m ? m[0] : '/';
+  document.head.append(b);
+}
+</script>
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#ffd23f">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a href="index.html">Ohm R Vignesh</a>
+  <nav aria-label="Main"><a href="index.html#services">Services</a><a href="index.html#projects">Projects</a><a href="index.html#contact">Contact</a></nav>
+</header>
+<main>
+<section class="verdict lost">
+  <div><h1>There is no page here</h1>
+  <p class="circled"><span id="addr">This address</span><svg viewBox="0 0 300 80" preserveAspectRatio="none" aria-hidden="true"><path d="M40 14C120 2 250 2 284 26C308 50 230 74 140 76C60 78 4 64 8 40C12 18 90 6 190 8"/></svg></p>
+  <p class="lead">The link may be old, or a letter in it may be wrong. These pages do exist.</p>
+  <div class="acts"><a class="btn main" href="index.html">Go to the home page</a><a class="btn" href="index.html#contact">Contact me</a></div></div>
+</section>
+</main>
+<footer><span>Ohm R Vignesh, Delhi, India</span><span>vigneshv166@gmail.com</span><nav aria-label="Legal"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms and conditions</a></nav></footer>
+<script>
+{
+  let p = location.pathname;
+  try { p = decodeURIComponent(p); } catch {}
+  if (p.length > 1) document.getElementById('addr').textContent = p.length > 60 ? p.slice(0, 60) + '…' : p;
+}
+</script>
+</body>
+</html>

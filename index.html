@@ -81,7 +81,7 @@
     <li>
       <h3>Hosting</h3>
       <div><p>I put your website online, connect your domain name and switch on the secure padlock (HTTPS).</p>
-        <ul><li>Set up on Netlify or GitHub Pages</li><li>The accounts stay in your name</li></ul></div>
+        <ul><li>Set up with a hosting company that suits your site, such as Netlify</li><li>The accounts stay in your name</li></ul></div>
       <div class="go"><a href="#projects">Four sites I keep online</a><a href="#contact" data-pick="Hosting">Ask about hosting</a></div>
     </li>
   </ul>
@@ -160,12 +160,13 @@
     <div><label class="f" for="url">Your website, if you have one</label><input type="text" id="url" inputmode="url" autocomplete="url" placeholder="mybakery.in"></div></div>
     <div><label class="f" for="msg">Your email to me</label><textarea id="msg" rows="9"></textarea></div>
     <div class="acts"><a class="btn main" id="send" href="mailto:vigneshv166@gmail.com">Open in my email app</a><button class="btn" type="button" id="copy">Copy the message</button></div>
+    <p class="note">This form sends nothing by itself. You send the email. <a href="privacy.html">What I do with your details</a></p>
     <p id="said" role="status"></p>
   </form>
 </section>
 </main>
 
-<footer><span>Ohm R Vignesh, Delhi, India</span><span>This site and its samples were made with AI assistance.</span></footer>
+<footer><span>Ohm R Vignesh, Delhi, India</span><span>This site and its samples were made with AI assistance.</span><nav aria-label="Legal"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms and conditions</a></nav></footer>
 
 <script>
 {
@@ -197,6 +198,8 @@ picks.forEach(p => p.addEventListener('change', update));
 $('biz').addEventListener('input', update);
 $('url').addEventListener('input', update);
 $('msg').addEventListener('input', () => { edited = $('msg').value.trim() !== ''; update(); });
+// many computers have no email app set up, and then the button appears to do nothing
+$('send').addEventListener('click', () => { $('said').textContent = `If no email opened, copy the message and send it to ${TO}.`; });
 $('ask').addEventListener('submit', e => { e.preventDefault(); $('send').click(); });
 document.querySelectorAll('[data-pick]').forEach(a => a.addEventListener('click', () => { picks.find(p => p.value === a.dataset.pick).checked = true; update(); }));
 $('copy').addEventListener('click', async () => {

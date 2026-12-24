@@ -1,4 +1,4 @@
-/* Shared by index.html and audit.html */
+/* Shared by every page except company-profile.html */
 @font-face{font-family:Archivo;src:url(fonts/archivo.woff2) format("woff2");font-weight:400 800;font-stretch:75% 100%;font-display:swap}
 :root{color-scheme:light dark;
   --field:#ffd23f;--on-field:#1b1508;--pen:#c90f38;
@@ -110,7 +110,11 @@ section{padding-block:clamp(56px,7vw,96px)}
 .direct{display:grid;margin-top:24px}
 .direct a{min-height:44px;display:inline-flex;align-items:center;font-weight:700;font-size:19px;overflow-wrap:anywhere;justify-self:start}
 #said{min-height:1.5em;font-weight:600}
-footer{background:var(--on-field);color:#f8f1de;padding-block:28px 32px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;font-size:16px}
+footer{background:var(--on-field);color:#f8f1de;padding-block:28px 32px;display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;align-items:center;font-size:16px}
+footer nav{display:flex;flex-wrap:wrap;gap:0 24px}
+footer nav a{min-height:44px;display:inline-flex;align-items:center;font-weight:600}
+footer :focus-visible{outline-color:var(--field)}
+.ask .note{font-size:16px}.ask .note a{font-weight:700}
 
 /* audit page */
 .verdict{background:var(--field);color:var(--on-field);padding-block:clamp(28px,4vw,56px) clamp(40px,5vw,64px)}
@@ -125,7 +129,26 @@ footer{background:var(--on-field);color:#f8f1de;padding-block:28px 32px;display:
 .shots img{border:3px solid var(--on-field);aspect-ratio:390/700;object-fit:cover;object-position:top}
 .shots figcaption{font-size:15px;line-height:1.35;margin-top:8px}
 
+/* privacy, terms and the not-found page */
+.dated{margin-top:16px;font-weight:600;font-size:16px}
+.clauses{margin-top:32px;border-top:3px solid var(--line)}
+.clauses>div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:8px 40px;padding:24px 0;border-bottom:2px solid var(--line);break-inside:avoid}
+.clauses h3{font-size:clamp(24px,2.2vw,30px)}
+.clauses p{max-width:64ch}.clauses p+p{margin-top:12px}
+.clauses p a{font-weight:700;overflow-wrap:anywhere}
+.got{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,4fr) minmax(0,3fr);gap:14px 32px}
+.got dt{font-weight:700}
+body:has(.lost){display:flex;flex-direction:column;min-height:100vh}
+body:has(.lost) main{flex:1;display:grid;background:var(--field)}
+.lost .acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.lost .btn:not(.main){border-color:var(--on-field);color:var(--on-field)}
+.lost .btn:not(.main):hover{background:var(--on-field);color:var(--field)}
+.circled{position:relative;display:inline-block;margin:28px 0 12px;padding:18px 34px;font-weight:700;font-size:20px;overflow-wrap:anywhere}
+.circled svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.circled path{fill:none;stroke:var(--pen);stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}
+
 @media(max-width:860px){
+  .clauses>div,.got{grid-template-columns:minmax(0,1fr)}
   .hero{grid-template-columns:minmax(0,1fr);padding-right:0}.hero>div{padding-right:20px}
   .notes{grid-template-columns:minmax(0,1fr);gap:10px}
   .list>li,.pair,.about,.ask,.score,.verdict{grid-template-columns:minmax(0,1fr)}.shots{justify-self:start}
