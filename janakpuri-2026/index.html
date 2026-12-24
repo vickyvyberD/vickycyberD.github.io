@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Janakpuri 2026</title>
+<meta name="claude:search" content="An animated 3D map of Janakpuri, Delhi that replays 2026 in about a minute. It flies over the real OpenStreetMap streets and buildings, stopping at nine sourced moments, while daily PM2.5, heat and rain change the sky and haze. Play, pause, step, or drag along the year. A map story, year in review, or 3D city timelapse.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Khand:wght@500;600&family=Mukta:wght@400;600&display=swap">
+<style>
+/* One fixed palette in both viewer themes: the sky is data, so it cannot also follow the theme. */
+:root{color-scheme:light;--ink:#1d1a22;--soft:#5d5766;--line:#dcd7e0;--paper:#fff;--mag:#b3126d;--past:#3b3644;--ahead:#c3bcc9}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;overflow:hidden;background:#b7a69c;color:var(--ink);font:16px/1.45 Mukta,"Noto Sans",system-ui,sans-serif;display:flex;flex-direction:column}
+h1,h2,.date,.big{font-family:Khand,Mukta,"Arial Narrow",sans-serif;font-weight:600;line-height:1.05;margin:0}
+a{color:inherit;text-underline-offset:3px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#gl:active{cursor:grabbing}
+/* Station-sign plate */
+header{position:absolute;top:0;left:0;background:var(--mag);color:#fff;padding:14px 22px 12px;pointer-events:none}
+h1{font-size:clamp(32px,4.4vw,46px)}
+h1 span{font-weight:500;margin-right:.3em}
+header p{margin:4px 0 0;font-size:15px}
+#about{position:absolute;top:12px;right:12px;min-height:44px;padding:0 16px;border:0;background:var(--paper);font-weight:600}
+#tags{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.tag{position:absolute;left:0;top:0;white-space:nowrap;font-size:14px;line-height:1;font-weight:600;opacity:0;transition:opacity .3s}
+.tag b{display:block;transform:translate(-50%,-100%);background:var(--ink);color:#fff;padding:6px 9px 5px;font-weight:600;margin-top:-10px}
+.tag::after{content:"";position:absolute;left:-1px;top:-10px;width:2px;height:10px;background:var(--ink)}
+.tag.hot b,.tag.hot::after{background:var(--mag)}
+#card{position:absolute;left:22px;bottom:22px;width:min(400px,calc(100% - 44px));background:var(--paper);padding:18px 20px 14px;transition:opacity .25s,transform .25s}
+#card.off{opacity:0;transform:translateY(10px);pointer-events:none}
+.date{font-size:20px;color:var(--mag)}
+h2{font-size:31px;margin:3px 0 8px;text-wrap:balance}
+#card p{margin:0 0 8px}
+#card .src{font-size:14px;color:var(--soft);margin:0}
+#card .src a{display:inline-block;padding:5px 0;margin-right:12px}
+/* Player */
+footer{background:var(--paper);padding:10px 22px 8px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 20px;align-items:center}
+.keys{display:flex;gap:4px;align-items:center}
+.keys button{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;border-radius:50%}
+.keys button:hover{background:#f1edf3}
+.keys #play{width:56px;height:56px;background:var(--mag);color:#fff}
+.keys #play:hover{background:#930d59}
+svg{width:22px;height:22px;fill:currentColor;display:block}
+#year{position:relative;height:86px;touch-action:none;cursor:pointer}
+#year canvas{position:absolute;inset:0;width:100%;height:100%}
+#tip{position:absolute;bottom:100%;left:0;background:var(--ink);color:#fff;font-size:14px;line-height:1.3;padding:5px 9px;white-space:nowrap;pointer-events:none;opacity:0}
+#now{width:150px;text-align:right;font-size:14px;line-height:1.3;color:var(--soft);font-variant-numeric:tabular-nums}
+.big{font-size:34px;color:var(--ink);display:block}
+.credit{grid-column:1/-1;margin:0;font-size:13px;color:var(--soft)}
+dialog{border:0;padding:0;width:min(680px,calc(100% - 24px));max-height:calc(100% - 24px);color:var(--ink);background:var(--paper)}
+dialog::backdrop{background:#1d1a22b3}
+dialog>div{padding:22px 24px 26px}
+dialog h2{margin:0 60px 12px 0}
+dialog h3{font-size:17px;margin:20px 0 4px}
+dialog p,dialog li{max-width:66ch;margin:0 0 8px}
+dialog ol{padding-left:22px;margin:0}
+#close{position:sticky;float:right;top:12px;margin:12px 12px 0 0;width:44px;height:44px;border:0;background:#f1edf3;border-radius:50%;display:grid;place-items:center}
+@media(max-width:640px){
+ header{right:0;height:52px;padding:12px 16px 0}header p{display:none}h1{font-size:clamp(23px,7.2vw,30px)}
+ #about{top:0;right:0;height:52px;padding:0 14px}
+ #card{left:12px;bottom:12px;width:calc(100% - 24px);padding:13px 16px 8px}
+ h2{font-size:26px;margin-bottom:5px}#card p{line-height:1.38;margin-bottom:5px}
+ footer{padding:6px 12px 6px;grid-template-columns:minmax(0,1fr) auto;gap:0 12px}
+ #year{grid-column:1/-1;order:-1;height:76px}
+ #now{width:auto}.big{font-size:28px;display:inline}
+}
+@media(max-height:560px){header p{display:none}#card{width:min(480px,calc(100% - 44px));padding:12px 16px 6px}h2{font-size:24px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage">
+  <canvas id="gl" aria-label="3D map of Janakpuri built from OpenStreetMap. Drag to turn, scroll or pinch to zoom."></canvas>
+  <div id="tags" aria-hidden="true"></div>
+  <header><h1><span lang="hi">जनकपुरी</span>Janakpuri 2026</h1><p id="status" role="status">Loading the map</p></header>
+  <button id="about" type="button">Sources</button>
+  <section id="card" class="off" aria-live="polite"><div class="date"></div><h2></h2><p class="text"></p><p class="src"></p></section>
+</main>
+<footer>
+  <div class="keys">
+    <button id="prev" type="button" aria-label="Previous moment"><svg viewBox="0 0 24 24"><path d="M5 5h3v14H5zM20 5v14L9 12z"/></svg></button>
+    <button id="play" type="button" aria-label="Play"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button>
+    <button id="next" type="button" aria-label="Next moment"><svg viewBox="0 0 24 24"><path d="M16 5h3v14h-3zM4 5v14l11-7z"/></svg></button>
+  </div>
+  <div id="year" role="slider" tabindex="0" aria-label="Day of 2026" aria-valuemin="1" aria-valuemax="357" aria-valuenow="1"><canvas></canvas><div id="tip"></div></div>
+  <div id="now"><span class="big">0</span> <span id="nowt">PM2.5, µg/m³</span></div>
+  <p class="credit">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Weather and modelled PM2.5: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>. Most building heights are estimates.</p>
+</footer>
+<dialog id="dlg" aria-labelledby="dt"><button id="close" type="button" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 4l6 6 6-6 2 2-6 6 6 6-2 2-6-6-6 6-2-2 6-6-6-6z"/></svg></button>
+<div><h2 id="dt">Where this comes from</h2>
+<p>Nine moments chosen from the year, not a full record of it.</p>
+<ol id="list"></ol>
+<h3>Map</h3><p>Streets, buildings, parks, blocks, metro lines and the suburb boundary come from OpenStreetMap, downloaded on 24 December 2026 under the <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">ODbL</a>. OpenStreetMap records a height or floor count for only 39 of the 7,915 buildings shown, so the rest are estimated from footprint and type. Gaps between buildings are often buildings nobody has mapped yet.</p>
+<h3>Air and weather</h3><p>Daily temperature, rain and PM2.5 for the grid cell over Janakpuri, from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (PM2.5 from the Copernicus CAMS model). These are model values, not readings from the Janakpuri monitoring station. The dashed line at 60 µg/m³ is India’s 24-hour PM2.5 standard. Haze, sky colour and rain in the scene follow these numbers but are illustrative.</p>
+</div></dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)), mix=(a,b,t)=>a+(b-a)*t, ease=t=>t*t*t*(t*(t*6-15)+10);
+const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const START=Date.UTC(2026,0,1), dayOf=(m,d)=>(Date.UTC(2026,m-1,d)-START)/864e5;
+const nice=i=>{const d=new Date(START+Math.round(i)*864e5);return d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+
+/* Nine moments. at: map centre in metres east/north of 28.6225, 77.0860. hot: which named blocks light up. */
+const OM=['Open-Meteo','https://open-meteo.com/'];
+const STOPS=[
+{d:dayOf(1,17),hold:4.6,at:[-560,640],r:1750,az:-28,el:20,tags:['west','dc'],
+ when:'17 January',h:'The year opens in haze',t:'January’s worst day: PM2.5 averages 202 µg/m³. India’s 24-hour limit is 60.',src:[OM]},
+{d:dayOf(2,6),hold:6.6,at:[150,-420],r:3300,az:-8,el:42,tags:[],dim:1,
+ when:'6 February',h:'A rider dies in a sewer works pit',t:'A 25-year-old falls overnight into a pit dug for the Delhi Jal Board on Joginder Singh Marg. Three engineers are suspended and a subcontractor is arrested. OpenStreetMap does not name this road, so there is no pin.',
+ src:[['Business Today','https://www.businesstoday.in/india/story/three-engineers-suspended-delhi-govt-orders-probe-after-biker-falls-and-dies-in-jal-board-pit-514994-2026-02-06'],['The Independent','https://www.the-independent.com/asia/india/delhi-biker-pit-death-jal-board-b2916545.html']]},
+{d:dayOf(3,19),hold:7.4,at:[-700,-170],r:2050,far:1.9,az:14,el:48,tags:['a','c2'],hot:[1,2],
+ when:'March',h:'Three blocks get new sewers',t:'Work worth ₹1.60 crore starts in C1A and C-2. In A Block, 450 of 1,140 metres are replaced, with the rest promised by 30 April. On 18 May a headline still reads “No one trusts their taps”.',
+ src:[['The Tribune','https://www.tribuneindia.com/news/delhi/minister-sood-launches-rs-1-6-cr-development-works-in-janakpuri/'],['ET Infra','https://infra.economictimes.indiatimes.com/news/urban-infrastructure/janakpuri-sewer-line-replacement-to-resolve-drinking-water-contamination-by-april-30/129652009'],['ThePrint','https://theprint.in/ground-reports/black-water-panic-in-delhis-janakpuri-no-one-trusts-their-taps/2931635/']]},
+{d:dayOf(5,19),hold:4.2,at:[430,620],r:1350,az:38,el:24,tags:['east'],
+ when:'19 May',h:'44.3 °C, the hottest day',t:'The peak of a summer in which May and June highs average 38 °C.',src:[OM]},
+{d:dayOf(7,3),hold:5.4,at:[1019,-49],r:760,az:-24,el:27,tags:['haat'],hot:[4],mango:1,
+ when:'3 to 5 July',h:'Mangoes take over Dilli Haat',t:'The 35th Mango Festival. Most reports count over 400 varieties, one counts 1,300. There are 400 mangoes here.',
+ src:[['Daily Pioneer','https://dailypioneer.com/delhi/eat-till-you-drop-delhis-mango-festival-is-back'],['Hindustan Times','https://www.hindustantimes.com/htcity/htcity-delhi-junction/35th-mango-festival-foreign-tourists-join-delhiites-to-explore-1-300-mango-varieties-at-dilli-haat-in-janakpuri-101783236420188.html']]},
+{d:dayOf(7,9),hold:4.4,at:[350,-260],r:1250,az:-52,el:22,tags:['hosp'],
+ when:'9 July',h:'62.8 mm of rain in a day',t:'The wettest day. July and August bring 487 mm, more than half of the year’s rain.',src:[OM]},
+{d:dayOf(10,9),hold:5,at:[230,-640],r:2000,far:1.7,az:20,el:44,tags:['cb'],hot:[2,3],
+ when:'9 October',h:'A STEM lab opens in C Block',t:'Cricketer Shikhar Dhawan and education minister Ashish Sood open it at the CM Shri School. The school is not on OpenStreetMap yet, so all of C Block is lit.',
+ src:[['The News Mill','https://thenewsmill.com/2026/10/delhi-education-minister-ashish-sood-and-shikhar-dhawan-inaugurate-stem-lab-at-cm-shri-school-janakpuri/']]},
+{d:dayOf(10,29),hold:5.4,at:[-430,1500],r:2500,far:1.85,az:-6,el:34,tags:['west','kpe'],metro:1,
+ when:'29 October',h:'The Magenta Line looks north',t:'Six more stations, Keshopur to Pushpanjali, are reported nearly ready and due by the end of 2026. We found no report of them opening by 24 December.',
+ src:[['Times of India','https://timesofindia.indiatimes.com/city/delhi/magenta-lines-keshopur-pushpanjali-section-set-to-open-by-year-end/articleshow/135325408.cms']]},
+{d:dayOf(12,23),hold:6.5,at:[150,-420],r:4100,az:0,el:33,tags:['jp'],
+ when:'23 December, latest data',h:'The year ends in its worst air',t:'PM2.5 averages 312 µg/m³, the highest so far. On 270 of 357 days it was over India’s 24-hour limit.',
+ src:[OM,['IQAir, same day','https://www.iqair.com/newsroom/delhi-among-top-10-most-polluted-cities-in-the-world-12-23-2026']]}
+];
+const PLACE={west:['Janakpuri West',-780,745],east:['Janakpuri East',74,1166],kpe:['Krishna Park Extension',-165,2805,1],haat:['Dilli Haat',1019,-49,1],dc:['District Centre',-560,560],
+ hosp:['Super Speciality Hospital',382,-218],a:['A Block',-1381,227,1],c2:['C1A and C-2',-230,-545,1],cb:['C Block',420,-620,1],jp:['Janakpuri',150,-420,1]};
+
+/* Everything on screen is a pure function of T, so play, scrub, step and replay share one path. */
+const INTRO=2.8, GO=1.6; let c=INTRO; STOPS.forEach((s,i)=>{s.t0=c;c+=s.hold;s.t1=c;c+=GO}); const END=STOPS[STOPS.length-1].t1;
+let tall=false; // portrait screens stand further back
+const pose=s=>[s.at[0],s.at[1],s.r*(tall?(s.far||1.32):1),s.az,s.el];
+const OPEN=[150,-420,6200,-38,64];
+function at(T){
+  const n=STOPS.length;
+  if(T<STOPS[0].t0){const k=ease(clamp(T/INTRO));return{i:-1,k:1-k,day:mix(0,STOPS[0].d,k),cam:OPEN.map((v,j)=>mix(v,pose(STOPS[0])[j],k)),w:[[0,k]]}}
+  for(let i=0;i<n;i++){const s=STOPS[i];
+    if(T<=s.t1||i===n-1){const cam=pose(s);cam[3]+=(T-s.t0)*1.3;return{i,day:s.d,cam,w:[[i,1]]}}
+    const b=STOPS[i+1];
+    if(T<b.t0){const k=ease((T-s.t1)/GO),A=pose(s),B=pose(b);A[3]+=s.hold*1.3;const cam=A.map((v,j)=>mix(v,B[j],k));
+      cam[2]*=1+.22*Math.sin(Math.PI*k);return{i:-1,near:k<.5?i:i+1,day:mix(s.d,b.d,k),cam,w:[[i,1-k],[i+1,k]]}}}
+}
+function timeFor(day){ // drag anywhere; land on a moment when close to it
+  let best=0,bd=1e9;STOPS.forEach((s,i)=>{const g=Math.abs(s.d-day);if(g<bd){bd=g;best=i}});
+  if(bd<=4)return STOPS[best].t0+.01;
+  if(day<STOPS[0].d)return STOPS[0].t0+.01;
+  for(let i=0;i<STOPS.length-1;i++){const a=STOPS[i],b=STOPS[i+1];if(day>a.d&&day<b.d){let lo=0,hi=1;const g=(day-a.d)/(b.d-a.d);for(let j=0;j<18;j++){const m=(lo+hi)/2;ease(m)<g?lo=m:hi=m}return a.t1+GO*lo+.001}}
+  return STOPS[STOPS.length-1].t0+.01;
+}
+
+let T=0,playing=false,free=false,YEAR=null,ready=false;
+const card=$('#card'),status=$('#status');
+const link=([n,u])=>{const a=document.createElement('a');a.href=u;a.textContent=n;a.target='_blank';a.rel='noopener';return a};
+let shown=-2;
+function showCard(i){if(i===shown)return;shown=i;if(i<0){card.classList.add('off');return}
+  const s=STOPS[i];card.querySelector('.date').textContent=s.when;card.querySelector('h2').textContent=s.h;card.querySelector('.text').textContent=s.t;
+  card.querySelector('.src').replaceChildren(...s.src.map(link));card.classList.remove('off')}
+$('#list').replaceChildren(...STOPS.map(s=>{const li=document.createElement('li'),b=document.createElement('b');b.textContent=s.when+': '+s.h+'. ';li.append(b,s.t+' ');s.src.forEach((x,j)=>li.append(j?', ':'',link(x)));return li}));
+
+/* ---------- year ribbon: the scrubber is the PM2.5 chart ---------- */
+const yr=$('#year'),cv=yr.querySelector('canvas'),cx=cv.getContext('2d'),tip=$('#tip');let W=0,H=0;
+const css=getComputedStyle(document.documentElement),col=n=>css.getPropertyValue(n).trim();
+const X=d=>d/364*W, TOP=6, PMX=320;
+function ribbon(day){if(!YEAR||!W)return;const base=H-20,Y=v=>base-v/PMX*(base-TOP);cx.clearRect(0,0,W,H);
+  const area=()=>{cx.beginPath();cx.moveTo(0,base);YEAR.forEach((r,i)=>{cx.lineTo(X(i),Y(r[4]));cx.lineTo(X(i+1),Y(r[4]))});cx.lineTo(X(YEAR.length),base);cx.closePath()};
+  cx.fillStyle=col('--ahead');area();cx.fill();
+  cx.save();cx.beginPath();cx.rect(0,0,X(day+1),H);cx.clip();cx.fillStyle=col('--past');area();cx.fill();cx.restore();
+  cx.strokeStyle=col('--line');cx.lineWidth=1;cx.beginPath();cx.moveTo(0,base+.5);cx.lineTo(W,base+.5);cx.stroke();
+  cx.font='13px Mukta, sans-serif';cx.textBaseline='alphabetic';cx.textAlign='left';
+  MON.forEach((m,i)=>{const a=X(dayOf(i+1,1)),w=W/12;cx.fillStyle=col('--soft');cx.fillText(w>40?m.slice(0,3):m[0],a+1,H-4)});
+  const ly=Math.round(Y(60))+.5;const px=X(day+.5),dash=(a,b,c)=>{cx.strokeStyle=c;cx.lineDashOffset=a;cx.beginPath();cx.moveTo(a,ly);cx.lineTo(b,ly);cx.stroke()};
+  cx.setLineDash([6,4]);cx.lineWidth=1.5;dash(0,px,'#fff');dash(px,W,col('--soft'));cx.setLineDash([]);
+  cx.fillStyle=col('--soft');cx.fillText('Daily PM2.5. Dashed line: India’s limit, 60',X(26),12);
+  STOPS.forEach(s=>{const x=X(s.d+.5);cx.fillStyle='#fff';cx.beginPath();cx.arc(x,base,6,0,7);cx.fill();cx.fillStyle=s.d<=day+.5?col('--mag'):col('--soft');cx.beginPath();cx.arc(x,base,4,0,7);cx.fill()});
+  cx.fillStyle='#fff';cx.fillRect(px-3,0,6,base);cx.fillStyle=col('--mag');cx.fillRect(px-1.5,0,3,base);cx.beginPath();cx.arc(px,base,7,0,7);cx.fill()}
+const ro=new ResizeObserver(()=>{const r=yr.getBoundingClientRect(),p=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*p;cv.height=H*p;cx.setTransform(p,0,0,p,0,0);lastDay=-1});ro.observe(yr);
+let lastDay=-1;
+const big=$('.big'),nowt=$('#nowt');
+function readout(day){if(Math.abs(day-lastDay)<.02)return;lastDay=day;ribbon(day);const i=clamp(Math.round(day),0,YEAR.length-1),r=YEAR[i];
+  big.textContent=r[4];nowt.textContent='PM2.5 µg/m³, '+nice(i).replace(/(\d+ \w{3})\w*/,'$1');yr.setAttribute('aria-valuenow',i+1);yr.setAttribute('aria-valuetext',nice(i)+', PM2.5 '+r[4]+', high '+Math.round(r[1])+' degrees, rain '+r[3]+' millimetres')}
+const dayAt=e=>clamp((e.clientX-yr.getBoundingClientRect().left)/W*364-.5,0,356);
+let drag=false,was=false;
+yr.addEventListener('pointerdown',e=>{if(!ready)return;drag=true;was=playing;setPlay(false);yr.setPointerCapture(e.pointerId);target=null;glide();seek(timeFor(dayAt(e)))});
+yr.addEventListener('pointermove',e=>{if(!YEAR)return;const d=Math.round(dayAt(e)),r=YEAR[d];if(drag)seek(timeFor(dayAt(e)));
+  tip.textContent=nice(d)+': PM2.5 '+r[4]+' · '+Math.round(r[1])+' °C'+(r[3]>=1?' · '+Math.round(r[3])+' mm rain':'')+' · limit 60';tip.style.opacity=1;tip.style.transform=`translateX(${clamp(X(d)-tip.offsetWidth/2,0,W-tip.offsetWidth)}px)`});
+yr.addEventListener('pointerup',()=>{drag=false;if(was)setPlay(true)});yr.addEventListener('pointercancel',()=>drag=false);yr.addEventListener('pointerleave',()=>tip.style.opacity=0);
+
+/* ---------- controls ---------- */
+const ICON={play:'M7 4l13 8-13 8z',pause:'M6 4h4v16H6zM14 4h4v16h-4z',again:'M12 5V1L6 6l6 5V7a5.5 5.5 0 1 1-5.5 5.5H4A8 8 0 1 0 12 5z'};
+function setPlay(p){playing=p;const over=!p&&T>=END-.01;$('#play path').setAttribute('d',p?ICON.pause:over?ICON.again:ICON.play);$('#play').setAttribute('aria-label',p?'Pause':over?'Replay':'Play');if(p)rejoin()}
+let blend=0,from=null;
+function glide(){from=null;blend=calm?0:1} // ease the camera from wherever it is now
+function rejoin(){if(free){free=false;glide()}}
+function seek(t){T=clamp(t,0,END);rejoin();if(!playing)setPlay(false)}
+function step(n){if(!ready)return;let i=STOPS.findIndex(s=>T<=s.t1+.001);if(i<0)i=STOPS.length-1;const inHold=T>=STOPS[i].t0;let j=n>0?(inHold?i+1:i):i-1;j=clamp(j,0,STOPS.length-1);
+  glide();if(calm||n<0||T<STOPS[0].t0){const p=playing;seek(STOPS[j].t0+.01);if(p)setPlay(true)}else{rejoin();target=STOPS[j].t0+.01;if(inHold&&j!==i)T=Math.max(T,STOPS[i].t1)}}
+let target=null;
+$('#next').onclick=()=>step(1);$('#prev').onclick=()=>{target=null;step(-1)};
+$('#play').onclick=()=>{if(!ready)return;target=null;if(!playing&&T>=END-.01)T=calm?STOPS[0].t0+.01:0;setPlay(!playing)};
+addEventListener('keydown',e=>{if($('#dlg').open||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='ArrowRight'){step(1);e.preventDefault()}else if(e.key==='ArrowLeft'){target=null;step(-1);e.preventDefault()}
+  else if(e.key==='Home'){target=null;glide();seek(STOPS[0].t0+.01)}else if(e.key==='End'){target=null;glide();seek(STOPS[STOPS.length-1].t0+.01)}
+  else if(e.key===' '&&!/BUTTON|A/.test(e.target.tagName)){$('#play').click();e.preventDefault()}});
+const dlg=$('#dlg');let wasOn=false;
+$('#about').onclick=()=>{wasOn=playing;setPlay(false);dlg.showModal()};$('#close').onclick=()=>dlg.close();
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});dlg.addEventListener('close',()=>{if(wasOn)setPlay(true)});
+
+/* ---------- load with real progress ---------- */
+async function load(){
+  const [m,y]=await Promise.all([fetch('map.json'),fetch('year.json')]);if(!m.ok||!y.ok)throw Error('data');
+  YEAR=await y.json();lastDay=-1;readout(0);
+  const TOTAL=937941,rd=m.body.getReader(),dec=new TextDecoder();let got=0,txt='';
+  for(;;){const{done,value}=await rd.read();if(done)break;got+=value.length;txt+=dec.decode(value,{stream:true});status.textContent='Loading the map: '+Math.min(99,Math.round(got/TOTAL*100))+'%'}
+  return JSON.parse(txt);
+}
+
+/* ---------- scene ---------- */
+function build(rows){
+const gl=$('#gl'),stage=$('#stage'),V3=THREE.Vector3,small=innerWidth<700;
+const rn=new THREE.WebGLRenderer({canvas:gl,antialias:true,powerPreference:'high-performance'});
+rn.setPixelRatio(Math.min(devicePixelRatio||1,small?1.6:2));rn.shadowMap.enabled=true;rn.shadowMap.type=THREE.PCFSoftShadowMap;
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(36,1,20,24000);sc.fog=new THREE.FogExp2(0xb7a69c,.0002);sc.background=new THREE.Color(0xb7a69c);
+const hemi=new THREE.HemisphereLight(0xffffff,0x9a8f8a,.62),sun=new THREE.DirectionalLight(0xffffff,.62);
+sun.position.set(-2400,3000,2000);sun.castShadow=true;sun.shadow.mapSize.set(small?2048:4096,small?2048:4096);
+Object.assign(sun.shadow.camera,{left:-3400,right:3400,top:3400,bottom:-3400,near:100,far:9000});sun.shadow.bias=-.0006;sc.add(hemi,sun);
+
+const U={uRise:{value:calm?1:0},uHot:{value:[0,0,0,0,0]},uC:{value:new THREE.Color(0xc4157a)},uDim:{value:0}};
+const riseV='float kk=clamp(uRise*1.7-aD*.7,0.,1.);kk=1.-pow(1.-kk,3.);transformed.y*=kk;';
+const patch=(m,b)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+  if(b){s.vertexShader='attribute float aD;attribute float aG;uniform float uRise;uniform float uHot[5];varying float vHot;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+riseV+'vHot=aG>.5?uHot[int(aG+.5)]:0.;')}
+  s.vertexShader='varying vec2 vW;\n'+s.vertexShader.replace('#include <fog_vertex>','#include <fog_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xz;');
+  s.fragmentShader=(b?'varying float vHot;uniform vec3 uC;':'')+'uniform float uDim;varying vec2 vW;\n'+s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+(b?'diffuseColor.rgb=mix(diffuseColor.rgb,uC,vHot*.92);':''))
+   .replace('#include <fog_fragment>','gl_FragColor.rgb=mix(gl_FragColor.rgb,vec3(dot(gl_FragColor.rgb,vec3(.3,.59,.11)))*.42,uDim);\n#include <fog_fragment>\nvec2 e=max(vec2(-2650.-vW.x,-2600.-vW.y),vec2(vW.x-2750.,vW.y-2900.));gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,smoothstep(-650.,0.,max(e.x,e.y)));')};return m};
+
+const V2=(a,o)=>{const p=[];for(let i=o;i<a.length;i+=2)p.push(new THREE.Vector2(a[i]/10,a[i+1]/10));return p};
+const geo=(pos,extra={})=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));for(const k in extra)g.setAttribute(k,new THREE.Float32BufferAttribute(extra[k],extra[k].length/(pos.length/3)));return g};
+const flat=(polys,y)=>{const pos=[];for(const P of polys)for(const f of THREE.ShapeUtils.triangulateShape(P,[])){const[a,b,d]=f.map(i=>P[i]);const up=(b.x-a.x)*(d.y-a.y)-(d.x-a.x)*(b.y-a.y)>0;for(const p of up?[a,b,d]:[a,d,b])pos.push(p.x,y,-p.y)}const g=geo(pos);g.computeVertexNormals();return g};
+const ribbonGeo=(lines,y)=>{const pos=[];for(const[P,w]of lines)for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,ex=dx/L*w*.35,ey=dy/L*w*.35,nx=-dy/L*w/2,ny=dx/L*w/2;
+  const q=[[a.x-ex+nx,a.y-ey+ny],[a.x-ex-nx,a.y-ey-ny],[b.x+ex-nx,b.y+ey-ny],[b.x+ex+nx,b.y+ey+ny]];for(const k of[0,1,2,0,2,3])pos.push(q[k][0],y,-q[k][1])}const g=geo(pos);g.computeVertexNormals();return g};
+const by=k=>rows.filter(r=>r[0]===k),lam=(c,o={})=>patch(new THREE.MeshLambertMaterial({color:c,...o}));
+const add=(g,m,shadow=true)=>{const o=new THREE.Mesh(g,m);o.receiveShadow=shadow;sc.add(o);return o};
+
+const ground=add(new THREE.PlaneGeometry(40000,40000).rotateX(-Math.PI/2),lam(0xb9aba3));
+const edgeP=V2(by('e')[0],1);if(edgeP[0].equals(edgeP[edgeP.length-1]))edgeP.pop();
+add(flat([edgeP],.25),lam(0xcdc0b7));add(flat(by('p').map(r=>V2(r,1)),.6),lam(0x7fa05c));
+const RW=[26,20,13,7,5];add(ribbonGeo(by('r').map(r=>[V2(r,2),RW[r[1]]]),1),lam(0xe9e1da));
+add(ribbonGeo([[[...edgeP,edgeP[0]],9]],2),lam(0x2b2631),false);
+const blocks=[1,2,3,4].map(g=>{const o=add(flat(by('k').filter(r=>r[1]===g).map(r=>V2(r,2)),1.6),new THREE.MeshBasicMaterial({color:0xc4157a,transparent:true,opacity:0,depthWrite:false}),false);o.userData.g=g;return o});
+
+{ // buildings, one merged mesh
+ const pos=[],nor=[],co=[],aD=[],aG=[],cIn=new THREE.Color(0xfbf6f0),cOut=new THREE.Color(0xcfc3bb);
+ for(const r of by('b')){const P=V2(r,4),h=r[3]/10,c=r[1]?cIn:cOut,d=clamp(Math.hypot(P[0].x-150,P[0].y+420)/3600),tone=.94+((P[0].x*7+P[0].y*13)%10+10)%10*.008;
+  const v=(x,y,z,a,b,e)=>{pos.push(x,y,z);nor.push(a,b,e);co.push(c.r*tone,c.g*tone,c.b*tone);aD.push(d);aG.push(r[2])};
+  for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy)||1,nx=dy/L,nz=dx/L;
+   v(a.x,0,-a.y,nx,0,nz);v(b.x,0,-b.y,nx,0,nz);v(b.x,h,-b.y,nx,0,nz);v(a.x,0,-a.y,nx,0,nz);v(b.x,h,-b.y,nx,0,nz);v(a.x,h,-a.y,nx,0,nz)}
+  for(const f of THREE.ShapeUtils.triangulateShape(P,[])){const[a,b,e]=f.map(i=>P[i]),up=(b.x-a.x)*(e.y-a.y)-(e.x-a.x)*(b.y-a.y)>0;for(const p of up?[a,b,e]:[a,e,b])v(p.x,h,-p.y,0,1,0)}}
+ const g=geo(pos,{normal:nor,color:co,aD});g.setAttribute('aG',new THREE.Float32BufferAttribute(aG,1));
+ const o=add(g,patch(new THREE.MeshLambertMaterial({vertexColors:true}),true));o.castShadow=true;
+ const dm=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});dm.onBeforeCompile=s=>{s.uniforms.uRise=U.uRise;s.vertexShader='attribute float aD;uniform float uRise;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+riseV)};o.customDepthMaterial=dm;
+}
+
+/* metro: Blue Line runs above the street, Magenta below it, drawn through the ground */
+const longest=k=>by('m').filter(r=>r[1]===k).map(r=>V2(r,2)).sort((a,b)=>b.length-a.length)[0];
+const blue=longest('B'),mag=longest('M'),ext=longest('X');
+const o=add(ribbonGeo([[blue,15]],15),lam(0x2a62c4));o.castShadow=true;
+const under=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.35,depthTest:false,depthWrite:false});
+const far=(p,q)=>Math.hypot(p.x-q.x,p.y-q.y),W0=new THREE.Vector2(-790,742);
+const north=far(ext[0],W0)<far(ext[ext.length-1],W0)?ext:ext.slice().reverse();
+const magO=add(ribbonGeo([[mag,20]],3),under(0xb3126d),false),extO=add(ribbonGeo([[north,26]],3),under(0xb3126d),false);magO.renderOrder=extO.renderOrder=5;
+const path=P=>{const L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+far(P[i],P[i-1]));return s=>{s=clamp(s,0,L[L.length-1]);let i=1;while(i<L.length-1&&L[i]<s)i++;const k=(s-L[i-1])/(L[i]-L[i-1]||1);return[mix(P[i-1].x,P[i].x,k),mix(P[i-1].y,P[i].y,k),L[L.length-1]]}};
+const train=(P,c,y,n)=>{const f=path(P),cars=[...Array(n)].map(()=>{const m=new THREE.Mesh(new THREE.BoxGeometry(30,9,9),lam(c));m.castShadow=false;sc.add(m);return m});
+ return t=>{const len=f(0)[2],s=(t*90)%(len+400);cars.forEach((m,i)=>{const a=f(s-i*34),b=f(s-i*34+6);m.position.set(a[0],y,-a[1]);m.rotation.y=Math.atan2(b[1]-a[1],b[0]-a[0]);m.visible=s-i*34>4&&s-i*34<len-8})}};
+const trains=[train(blue,0xf2f5fb,24,8),train(blue.slice().reverse(),0xf2f5fb,24,8)];
+
+/* 400 mangoes, one for each variety most reports counted */
+const N=400,mg=new THREE.InstancedMesh(new THREE.SphereGeometry(1,14,10),new THREE.MeshLambertMaterial({color:0xffffff}),N),M=new THREE.Matrix4(),Q=new THREE.Quaternion(),MC=[0xf7a81b,0xf28c1e,0xf9c440,0xc9b52e,0x8fae3a,0xe9622b].map(h=>new THREE.Color(h));
+for(let i=0;i<N;i++)mg.setColorAt(i,MC[(i*7+(i>>2))%6]);mg.frustumCulled=false;sc.add(mg);
+const haat=PLACE.haat;
+function mangoes(k){mg.visible=k>.005;if(!mg.visible)return;for(let i=0;i<N;i++){const a=i*2.39996,u=i/N,rr=118*Math.sqrt(u),kk=clamp(k*1.9-u*.9),e=kk<1?1-Math.pow(1-kk,3)*Math.cos(kk*5):1,h=6+66*(1-u)*(1-u);
+  M.compose(new V3(haat[1]+Math.cos(a)*rr,Math.max(1,h*e),-haat[2]+Math.sin(a)*rr),Q.setFromAxisAngle(new V3(Math.sin(a),.3,Math.cos(a)).normalize(),i),new V3(5.4,6.8,5).multiplyScalar(Math.max(.001,e)));mg.setMatrixAt(i,M)}mg.instanceMatrix.needsUpdate=true}
+
+/* rain */
+const RN=small?900:2200,rp=new Float32Array(RN*6),rs=[...Array(RN)].map(()=>[Math.random()-.5,Math.random(),Math.random()-.5]),rg=new THREE.BufferGeometry();rg.setAttribute('position',new THREE.BufferAttribute(rp,3));
+const rain=new THREE.LineSegments(rg,new THREE.LineBasicMaterial({color:0xf2f8fb,transparent:true,opacity:0,fog:false}));rain.frustumCulled=false;sc.add(rain);
+
+const ctl=new THREE.OrbitControls(cam,gl);ctl.enabled=false;ctl.enableDamping=true;ctl.maxPolarAngle=1.5;ctl.minDistance=250;ctl.maxDistance=8000;
+const grab=()=>{if(!ready||free)return;target=null;setPlay(false);free=true;ctl.target.copy(look);ctl.enabled=true};
+gl.addEventListener('pointerdown',grab,true);gl.addEventListener('wheel',grab,{capture:true,passive:true});
+
+const tags={};for(const k in PLACE){const e=document.createElement('div');e.className='tag'+(PLACE[k][3]?' hot':'');const b=document.createElement('b');b.textContent=PLACE[k][0];e.append(b);$('#tags').append(e);tags[k]=e}
+let vw=1,vh=1;const size=new ResizeObserver(()=>{const r=stage.getBoundingClientRect();vw=r.width;vh=r.height;rn.setSize(vw,vh,false);cam.aspect=vw/vh;tall=vw<=640;
+  if(vw>640)cam.setViewOffset(vw,vh,-vw*.13,vh*.02,vw,vh);else cam.setViewOffset(vw,vh,0,vh*.15,vw,vh);cam.updateProjectionMatrix()});size.observe(stage);
+
+const C=h=>new THREE.Color(h),SKY={clear:C(0x6fbfe6),haze:C(0xb79d90),smog:C(0x95796d),hot:C(0xefb35c),rain:C(0x5b7c88),dim:C(0x3d3a45)};
+const look=new V3(),cur={pm:120,tm:18,rn:0,dim:0,cam:null,hot:[0,0,0,0,0],mango:0,metro:0},sky=C(0xb7a69c),tmp=new V3();
+const sample=(d,j)=>{const a=Math.floor(d),b=Math.min(a+1,YEAR.length-1);return mix(YEAR[a][j],YEAR[b][j],d-a)};
+function frame(dt,now){
+  const S=at(T),q=calm?1:1-Math.exp(-dt*5.5),go=(k,v)=>cur[k]+=(v-cur[k])*q;
+  let dim=0,man=0,met=0;const hot=[0,0,0,0,0];for(const[i,w]of S.w){const s=STOPS[i];if(s.dim)dim+=w;if(s.mango)man+=w;if(s.metro)met+=w;(s.hot||[]).forEach(g=>hot[g]+=w)}
+  go('pm',sample(S.day,4));go('tm',sample(S.day,1));go('rn',sample(S.day,3));go('dim',dim);go('mango',man);go('metro',met);hot.forEach((v,g)=>U.uHot.value[g]=cur.hot[g]+=(v-cur.hot[g])*q);
+  const rise=calm?1:clamp(T/(INTRO*.92));if(rise!==U.uRise.value||rn.shadowMap.needsUpdate){U.uRise.value=rise}
+  // camera
+  let p=S.cam;if(blend>0){if(!from){const d=cam.position.clone().sub(ctl.target),r=d.length();let az=Math.atan2(d.x,d.z)*57.2958;while(az-p[3]>180)az-=360;while(az-p[3]<-180)az+=360;from=[ctl.target.x,-ctl.target.z,r,az,Math.asin(clamp(d.y/r,-1,1))*57.2958]}
+    blend=Math.max(0,blend-dt/.9);const k=ease(blend);p=p.map((v,j)=>mix(v,from[j],k))}
+  if(!free){ctl.enabled=false;const a=p[3]/57.2958,e=p[4]/57.2958,r=p[2];look.set(p[0],20,-p[1]);cam.position.set(look.x+Math.sin(a)*Math.cos(e)*r,20+Math.sin(e)*r,look.z+Math.cos(a)*Math.cos(e)*r);cam.lookAt(look);ctl.target.copy(look)}else{ctl.update();look.copy(ctl.target)}
+  // sky and haze from the day's numbers
+  const dist=cam.position.distanceTo(look),hz=clamp((cur.pm-45)/150),sm=clamp((cur.pm-180)/130),ht=clamp((cur.tm-34)/9),wet=clamp(cur.rn/35);
+  sky.copy(SKY.clear).lerp(SKY.haze,hz).lerp(SKY.hot,ht*.8).lerp(SKY.smog,sm).lerp(SKY.rain,wet*.92).lerp(SKY.dim,cur.dim);
+  sc.background.copy(sky);sc.fog.color.copy(sky);sc.fog.density=mix(.16,.78,clamp((cur.pm-25)/290))*(1+wet*.25)/dist*(1-cur.dim*.45);
+  sun.intensity=mix(.68,.3,Math.max(hz*.55,sm,wet))*(1-cur.dim*.4);sun.color.setRGB(1,mix(1,.9,ht),mix(1,.74,ht));hemi.color.copy(sky).lerp(C(0xffffff),.62);hemi.intensity=mix(.62,.72,hz);
+  U.uDim.value=cur.dim;for(const b of blocks)b.material.opacity=cur.hot[b.userData.g]*.42;
+  magO.material.opacity=mix(.3,.75,cur.metro);extO.material.opacity=mix(.3,1,cur.metro);
+  mangoes(cur.mango);trains.forEach((f,i)=>f((calm?20:now)+i*28));
+  rain.material.opacity=clamp(cur.rn/40)*.5*(1-cur.dim);rain.visible=rain.material.opacity>.02;
+  if(rain.visible){const R=dist*1.5,Hh=dist*.75,L=dist*.03;for(let i=0;i<RN;i++){const s=rs[i],y=((s[1]-(calm?0:now*1.5))%1+1)%1*Hh,x=look.x+s[0]*R+(cam.position.x-look.x)*.4,z=look.z+s[2]*R+(cam.position.z-look.z)*.4;rp.set([x,y,z,x+L*.12,y+L,z],i*6)}rg.attributes.position.needsUpdate=true}
+  // shadows only change while the buildings rise
+  rn.shadowMap.autoUpdate=false;if(rise<1||rise!==frame.r){rn.shadowMap.needsUpdate=true;frame.r=rise}
+  rn.render(sc,cam);
+  // labels
+  const on=new Set(S.i>=0?STOPS[S.i].tags:[]);for(const k in tags){const e=tags[k],P=PLACE[k];tmp.set(P[1],k==='haat'?92:34,-P[2]).project(cam);const x=(tmp.x+1)/2*vw,y=(1-tmp.y)/2*vh,top=$('header').offsetHeight+44;
+    const vis=on.has(k)&&tmp.z<1&&x>20&&x<vw-20&&(y>top||x>$('header').offsetWidth+90&&y>44)&&y<vh-10;e.style.opacity=vis?1:0;if(vis){const w=e.firstChild.offsetWidth/2+8;const dx=clamp(x,w,vw-w)-x;e.style.transform=`translate(${x}px,${y}px)`;e.firstChild.style.marginLeft=dx+'px'}}
+  showCard(S.i);readout(S.day);
+}
+return frame;
+}
+
+/* ---------- run ---------- */
+(async()=>{
+  try{
+    if(!window.THREE)throw Error('three');
+    const rows=await load();status.textContent='Building the map';await new Promise(r=>setTimeout(r,30));
+    const frame=build(rows);ready=true;status.textContent='The year on its real streets, in about a minute';
+    if(calm)T=STOPS[0].t0+.01;let last=performance.now();
+    frame(0,0);if(!calm)setPlay(true);
+    window.jp={seek:t=>{setPlay(false);seek(t)},stops:STOPS,end:END,get T(){return T},render:n=>{for(let i=0;i<n;i++)frame(.1,i*.1+3)}};
+    const loop=now=>{const dt=Math.min(.1,(now-last)/1000);last=now;
+      if(target!==null){T=Math.min(target,T+dt*1.15);if(T>=target)target=null}
+      else if(playing){if(calm){T+=dt;const i=STOPS.findIndex(s=>T>s.t1&&T<s.t1+GO);if(i>=0&&i<STOPS.length-1)T=STOPS[i+1].t0+.01}else T+=dt;if(T>=END){T=END;setPlay(false)}}
+      frame(dt,now/1000);requestAnimationFrame(loop)};
+    requestAnimationFrame(loop);
+  }catch(e){ // no WebGL or no data: the moments still read as a list
+    console.error(e);status.textContent='The 3D map could not load here. Open Sources to read the nine moments.';$('header p').style.display='block';
+  }
+})();
+}
+</script>
+</body>
+</html>
