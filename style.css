@@ -86,7 +86,7 @@ section{padding-block:clamp(56px,7vw,96px)}
 
 /* about */
 .about{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:32px clamp(32px,6vw,88px);align-items:start}
-.about p+p{margin-top:14px}
+.about p+p{margin-top:14px}.about p a{font-weight:700}
 .facts{border-top:3px solid var(--line)}
 .facts div{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr);gap:20px;align-items:center;padding:14px 0;border-bottom:2px solid var(--line)}
 .facts dt{font-weight:800;font-stretch:75%;font-size:46px;line-height:1;white-space:nowrap}
@@ -129,6 +129,17 @@ footer :focus-visible{outline-color:var(--field)}
 .shots img{border:3px solid var(--on-field);aspect-ratio:390/700;object-fit:cover;object-position:top}
 .shots figcaption{font-size:15px;line-height:1.35;margin-top:8px}
 
+/* the 2026 page: swords in the margin, screen beside them */
+.offstage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,4fr);gap:10px}
+.offstage>div{position:relative}
+.offstage svg{position:absolute;inset:0;width:100%;height:100%}
+.offstage .ink path{fill:none;stroke:var(--on-field);stroke-linecap:round}
+.offstage .ink .blade{fill:var(--on-field);stroke-width:3;stroke-linejoin:round}
+.offstage .red{fill:none;stroke:var(--pen);stroke-width:9;stroke-linecap:round}
+.offstage img{border:3px solid var(--on-field);border-right:0;width:100%}
+.notes.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.tintband>.acts{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+
 /* privacy, terms and the not-found page */
 .dated{margin-top:16px;font-weight:600;font-size:16px}
 .clauses{margin-top:32px;border-top:3px solid var(--line)}
@@ -150,7 +161,7 @@ body:has(.lost) main{flex:1;display:grid;background:var(--field)}
 @media(max-width:860px){
   .clauses>div,.got{grid-template-columns:minmax(0,1fr)}
   .hero{grid-template-columns:minmax(0,1fr);padding-right:0}.hero>div{padding-right:20px}
-  .notes{grid-template-columns:minmax(0,1fr);gap:10px}
+  .notes{grid-template-columns:minmax(0,1fr);gap:10px}.notes.duo{grid-template-columns:minmax(0,1fr)}
   .list>li,.pair,.about,.ask,.score,.verdict{grid-template-columns:minmax(0,1fr)}.shots{justify-self:start}
   .list>li{gap:12px}
   .finds>li{grid-template-columns:44px minmax(0,1fr)}.finds>li>:nth-child(3){grid-column:2}

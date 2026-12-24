@@ -13,6 +13,7 @@ Business owners who may never have hired a web developer. It works if a visitor 
 | `index.html` | The portfolio. Its one script writes the enquiry email. |
 | `audit.html` | A real audit of the previous version of this site, with before and after numbers. |
 | `company-profile.html` | A sample company profile for a made-up company. Prints to one A4 page. |
+| `2026.html` | A joke audit of my own year. Every fact in it is real. |
 | `privacy.html` | Privacy policy, written from what the site really does. |
 | `terms.html` | Terms for the website and for client work. |
 | `404.html` | Shown by GitHub Pages for any wrong address. |
@@ -33,6 +34,8 @@ There is no build step. To see it locally, run `python3 -m http.server` in this 
 | Every field is optional and accepts any text | Postel's law |
 | No 3D and no animation library, so the page responds at once | Doherty threshold |
 | The page ends on a finished message, ready to send | Peak-end rule |
+| The 2026 page is linked once, from About, and not from the menu | Hick's law: a joke should not compete with the four services |
+| It ends on a button to ask for an audit | Peak-end rule |
 | Privacy and terms links sit in the footer | Jakob's law: that is where people look for them |
 | Legal pages open with a short summary, then split into three named groups | Miller's law |
 | A wrong address is circled in red pen, with one main way out | Von Restorff effect and Hick's law |
