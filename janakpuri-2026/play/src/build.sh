@@ -2,7 +2,7 @@
 # C++ packs the map, Rust draws it, and one self-contained page comes out. Needs g++, rustc with the wasm32-unknown-unknown target, python3 and node.
 set -e; cd "$(dirname "$0")"; OUT=${2:-../index.html}; B=${1:-$(mktemp -d)}; mkdir -p "$B"
 g++ -std=c++20 -O2 -Wall -Wextra pack.cpp -o "$B/pack"; "$B/pack" board.json "$B/city.bin" "$B/tiles.json"
-rustc --edition 2021 --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=${OPT:-2} -C lto -C panic=abort -C strip=symbols city.rs -o "$B/city.wasm"
+rustc --edition 2021 --target wasm32-unknown-unknown --crate-type cdylib -C opt-level=${OPT:-s} -C lto -C panic=abort -C strip=symbols city.rs -o "$B/city.wasm"
 [ -f page.html ] || exit 0
 python3 -I - "$B" "$OUT" <<'P'
 import sys,base64,pathlib
