@@ -12,6 +12,10 @@ const METRO=list([0,0],true);window.MAP={B,K,W0,METRO};
 const cell=new Map(T.map(t=>[t.q+','+t.r,t.i]));
 const tileAt=(x,y)=>{const r=y/(1.5*R),q=x/SZ-r/2;let a=Math.round(q),b=Math.round(r);const c=Math.round(-q-r),da=Math.abs(a-q),db=Math.abs(b-r),dc=Math.abs(c+q+r);if(da>db&&da>dc)a=-b-c;else if(db>dc)b=-a-c;const i=cell.get(a+','+b);return i===undefined?-1:i};
 const near2=(x,y,l)=>{let d=1e9;for(const p of l)for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,e]=p[i],X=c-a,Y=e-b,t=clamp(((x-a)*X+(y-b)*Y)/(X*X+Y*Y||1));d=Math.min(d,Math.hypot(x-a-X*t,y-b-Y*t))}return d};
+/* a block is every touching tile with the same name; neighbours never share a shade */
+const REG=[],regOf=T.map(()=>-1);for(const t of T)if(regOf[t.i]<0){const l=[t.i],id=REG.length;regOf[t.i]=id;for(let j=0;j<l.length;j++)for(const q of T[l[j]].near)if(regOf[q]<0&&T[q].name===t.name){regOf[q]=id;l.push(q)}const x=l.reduce((a,i)=>a+xs[i],0)/l.length,y=l.reduce((a,i)=>a+ys[i],0)/l.length;REG.push({l,name:t.name.replace(/ Block$/,'').replace(/^Janakpuri /,''),at:l.reduce((a,b)=>Math.hypot(xs[a]-x,ys[a]-y)<=Math.hypot(xs[b]-x,ys[b]-y)?a:b)})}
+REG.forEach((r,i)=>{const used=new Set(r.l.flatMap(a=>T[a].near.map(b=>regOf[b])).filter(b=>b<i).map(b=>REG[b].c));r.c=[0,1,2,3,4].find(c=>!used.has(c))});
+const EDGES=[[],[]];for(const t of T)for(const j of t.near)if(j>t.i){const a=Math.atan2(ys[j]-ys[t.i],xs[j]-xs[t.i]),v=[-1,1].map(e=>[xs[t.i]+Math.cos(a+e*TAU/12)*R,ys[t.i]+Math.sin(a+e*TAU/12)*R]);v.t=t.i;EDGES[regOf[j]===regOf[t.i]?0:1].push(v)}
 const inside=(x,y,p)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if(p[i][1]>y!==p[j][1]>y&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])r=!r;return r};
 const box=p=>{let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of p){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}return[a,b,c,d]};
 const BIG=W0.filter(r=>r.tag<3),MAINS=T.map((_,i)=>BIG.filter(r=>r.t===i||T[i].near.includes(r.t))),PK=T.map((_,i)=>K.filter(p=>p.t===i)),RAIL=METRO.filter(m=>m.length>1);
@@ -47,8 +51,6 @@ const STAND=[];{const r=rnd(7),cand=[];
  while(ok.length){let b=0,v=-1;for(let i=0;i<ok.length;i++){const q=ok[i].d*ok[i].w;if(q>v){v=q;b=i}}const c=ok[b];if(v<60)break;ok[b]=ok[ok.length-1];ok.pop();c.sp=c.d;STAND.push(c);for(const o of ok){const d=Math.hypot(c.x-o.x,c.y-o.y);if(d<o.d)o.d=d}}
 }
 for(const s of STAND){const r=rnd(s.x*31+s.y*7|0);s.f=r()<.5&&!s.mark?1:0;s.feet=[0,1,2].map(i=>[(i-1)*.34+r()*.16-.08,r()*.05,r(),r()])}
-/* Loose flowers: each has its own breaking point, so a tile at 70% shows three dead flowers in ten */
-const FLOW=T.map((t,i)=>{const r=rnd(i*977+5),o=[];for(let y=-170;y<=170;y+=27)for(let x=-150;x<=150;x+=31){const X=x+r()*20-10+(Math.round((y+170)/27)%2?15:0),Y=y+r()*16-8;if(Math.max(Math.abs(X),Math.abs(X/2+Y*.866),Math.abs(X/2-Y*.866))>144)continue;const wx=xs[i]+X,wy=ys[i]+Y,q=road(wx,wy,i);if(q<17||park(wx,wy,i))continue;o.push({x:wx,y:wy,b:r(),k:r(),s:.85+r()*.45,a:r()*TAU,lf:r()<.09})}return o});
 /* ---- camera ---- */
 const gl=$('#gl'),cx=gl.getContext('2d',{alpha:false}),rad=$('#radar'),rx=rad.getContext('2d'),stage=$('#stage'),base=cv(1,1),bx=base.getContext('2d');
 const A=T.map(()=>({v:1,to:1,y:0,vy:0,delay:0})),C={x:0,y:0,m:1,ca:1,sa:0};let D=1,W=1,H=1,all=null,goal=null,saved=null,last=0,t0=0,radarAt=[0,0],radarM=50;
@@ -81,7 +83,7 @@ let rd=false;const jump=e=>{const b=rad.getBoundingClientRect(),[a,c]=uv(...rada
 rad.addEventListener('pointerdown',e=>{rd=true;rad.setPointerCapture(e.pointerId);jump(e)});rad.addEventListener('pointermove',e=>rd&&jump(e));for(const k of['pointerup','pointercancel'])rad.addEventListener(k,()=>rd=false);
 /* ---- still layer ---- */
 const HUE={bus:'#8a6a58',trees:'#d9640f',drain:'#2673bd',clinic:'#b01c66'},HERO={bus:['bus',.62],trees:['tree1',.86],drain:['drain',.66],clinic:['clinic',.74]};
-const EDGE=130,view={key:''};let order=[],lens=T.map(()=>0),state='';
+const EDGE=130,TAGM=2.3,view={key:''};let order=[],lens=T.map(()=>0),state='';
 const small=m=>Math.pow(clamp(330*m/SZ,1,8),.52);                  // how much stickers grow against the map as it shrinks
 const HGT=100;                                                        // a house, in metres on the board: far taller than life
 function still(){const k=D/C.m,E=EDGE*D;base.width=gl.width+2*E;base.height=gl.height+2*E;const g=bx,f=small(C.m);view.t=performance.now();view.x=C.x;view.y=C.y;view.m=C.m;g.imageSmoothingQuality=C.m<1.6?'high':'medium';
@@ -92,23 +94,24 @@ function still(){const k=D/C.m,E=EDGE*D;base.width=gl.width+2*E;base.height=gl.h
  const deep=Math.max(7*D,30*k*Math.sqrt(f));
  g.fillStyle='#0c1127';union(1.13,deep*1.25);g.fillStyle='#1c2853';union(1.12,deep);g.fillStyle='#253568';union(1.12,deep*.55);g.fillStyle='#5b70b4';union(1.125,-1.5*D);g.fillStyle='#31447f';union(1.11,1.5*D);g.fillStyle='#10182f';union(1.035,0);
  const org=P(0,0),pat=(im,size)=>{const p=g.createPattern(im,'repeat'),s=size*k/im.width;p.setTransform(new DOMMatrix([s,0,0,s*.86,org[0],org[1]]));return p},big=clamp(f,1,1.9);
- const pf=pat(fresh,330*big),pd=pat(dry,300*big),pl=pat(leaf,260*big);
+ const pf=pat(fresh,420*big),pd=pat(dry,360*big),pl=pat(leaf,230*big);
  g.beginPath();for(const i of seen)hex(i,1.006);g.fillStyle=pf;g.fill();
  for(const i of seen){const v=A[i].v;if(v<.995){g.globalAlpha=clamp(1.08-v,0,1)*.97;g.fillStyle=pd;g.beginPath();hex(i,1.004);g.fill()}}g.globalAlpha=1;
- g.fillStyle='rgba(38,8,0,.16)';g.beginPath();for(const i of seen)hex(i,1.006);g.fill();
- for(const p of K)if(on.has(p.t)){g.beginPath();line(p);g.closePath();g.fillStyle='rgba(10,14,4,.5)';g.lineWidth=5*k;g.strokeStyle='rgba(12,16,4,.55)';g.stroke();g.fillStyle=pl;g.fill();if(A[p.t].v<.995){g.globalAlpha=clamp(1-A[p.t].v)*.75;g.fillStyle=pd;g.fill();g.globalAlpha=1}}
- const fs=33*k*big;let step=f>1.5?2:1;for(const i of seen){const v=A[i].v,l=FLOW[i];for(let j=0;j<l.length;j+=step){const q=l[j],p=P(q.x,q.y),dead=q.b>=v;if(q.lf)stamp(g,any(LF,q.k),p[0],p[1]+fs/2,fs*1.1*q.s,0,q.a);else spot(g,any(dead?FD:FF,q.k),p[0],p[1],fs*q.s*(dead?.86:1),q.a)}}
+ for(const i of seen){const c=REG[regOf[i]].c;if(c){g.fillStyle=['','rgba(0,10,12,.24)','rgba(236,240,150,.12)','rgba(0,10,12,.12)','rgba(236,240,150,.22)'][c];g.beginPath();hex(i,1.004);g.fill()}}
+ for(const p of K)if(on.has(p.t)){g.beginPath();line(p);g.closePath();g.lineWidth=7*k;g.strokeStyle='rgba(6,16,4,.5)';g.stroke();g.fillStyle=pl;g.fill();if(A[p.t].v<.995){g.globalAlpha=clamp(1-A[p.t].v)*.75;g.fillStyle=pd;g.fill();g.globalAlpha=1}}
+ /* land borders: blue dividers between blocks, a faint stitch between two tiles of the same block */
+ g.lineCap='round';const edges=(l,dy=0)=>{g.beginPath();for(const e of l)if(on.has(e.t)){const a=P(...e[0]),b=P(...e[1]);g.moveTo(a[0],a[1]+dy);g.lineTo(b[0],b[1]+dy)}g.stroke()},bw=Math.max(3.4*D,11*k);
+ g.lineWidth=Math.max(D,2*k);g.strokeStyle='rgba(247,240,227,.5)';g.setLineDash([6*k+2*D,8*k+3*D]);edges(EDGES[0]);g.setLineDash([]);
+ g.lineWidth=bw*1.25;g.strokeStyle='rgba(4,8,6,.5)';edges(EDGES[1],bw*.45);g.lineWidth=bw;g.strokeStyle='#31447f';edges(EDGES[1]);g.lineWidth=bw*.42;g.strokeStyle='#93a6ea';edges(EDGES[1],-bw*.2);
  /* streets: strips of the same paper, with a dashed pen line down the middle */
  g.lineJoin='round';g.lineCap='round';const lanes=W0.filter(r=>on.has(r.t)&&r.tag<3);
  const wide=r=>[25,21,14][r.tag]*k*clamp(f,1,1.7);
  for(const pass of[0,1,2])for(const r of lanes){if(pass===2&&wide(r)<6*D)continue;g.beginPath();line(r,pass?0:wide(r)*.08,pass?0:wide(r)*.2);g.lineWidth=wide(r)*(pass===2?.09:pass?1:1.1);g.strokeStyle=pass===2?'#4b4446':pass?PAPER:'rgba(18,6,0,.5)';g.setLineDash(pass===2?[wide(r)*.62,wide(r)*.55]:[]);g.stroke()}g.setLineDash([]);
  for(const m of RAIL){const w=Math.max(4*D,15*k*clamp(f,1,1.6));g.beginPath();line(m,w*.25,w*.6);g.lineWidth=w*1.1;g.strokeStyle='rgba(14,5,0,.5)';g.stroke();for(const[s,c]of[[1.12,PAPER],[.8,m.tag?'#c2347f':'#2f6fc4'],[.12,PAPER]]){g.beginPath();line(m);g.lineWidth=w*s;g.strokeStyle=c;g.stroke()}}
- /* tile edges, so the board still reads as a board */
- g.lineWidth=Math.max(1.2*D,2.2*k);g.strokeStyle='rgba(28,10,4,.42)';g.beginPath();for(const i of seen)hex(i,1);g.stroke();
- if(kit&&!busy)for(const i of seen)if(!lens[i]){g.beginPath();hex(i,.955);g.lineWidth=Math.max(2.4*D,5*k);g.strokeStyle='rgba(255,250,236,.9)';g.stroke()}
+  if(kit&&!busy)for(const i of seen)if(!lens[i]){g.beginPath();hex(i,.955);g.lineWidth=Math.max(2.4*D,5*k);g.strokeStyle='rgba(255,250,236,.9)';g.stroke()}
  /* stickers, back to front */
- order=[];for(const s of STAND){if(!on.has(s.t))continue;const b=S&&S.built[s.t],h=Math.hypot(s.x-xs[s.t],s.y-ys[s.t]);if(!s.mark&&(s.sp<98*f*(s.g?.84:1)||b&&!s.pet&&h<126*Math.sqrt(f)))continue;if(s.pet&&f>1.7&&s.k!=='cat')continue;let ox2=0,oy2=0;if((s.mark||s.pet)&&b){const q=h>1?1:0;ox2=q?(s.x-xs[s.t])/h*Math.max(0,105-h):105;oy2=q?(s.y-ys[s.t])/h*Math.max(0,105-h):0}
-  const p=P(s.x+ox2,s.y+oy2);order.push({s,k:s.k,x:p[0],y:p[1],h:HGT*s.s*k*f*(s.mark?1.05:1),f:s.f,r:A[s.t].v})}
+ order=[];for(const s of STAND){if(!on.has(s.t))continue;const b=S&&S.built[s.t],h=Math.hypot(s.x-xs[s.t],s.y-ys[s.t]);if(!s.mark&&(s.sp<98*f*(s.g?.84:1)||b&&!s.pet&&h<126*Math.sqrt(f)))continue;if(s.pet&&f>1.7&&s.k!=='cat')continue;let ox2=0,oy2=0;const near4=C.m<TAGM;if(near4&&!s.mark&&!s.pet){const[a,c]=uv(s.x-xs[s.t],s.y-ys[s.t]),y=-c*SQ;if(Math.abs(a)<92&&y>58)continue}if((s.mark||s.pet)&&b){const q=h>1?1:0;ox2=q?(s.x-xs[s.t])/h*Math.max(0,105-h):105;oy2=q?(s.y-ys[s.t])/h*Math.max(0,105-h):0}
+  const p=P(s.x+ox2,s.y+oy2);if(near4&&(s.mark||s.pet)){const q=P(xs[s.t],ys[s.t]);if(s.pet&&b){p[0]=q[0]+(p[0]<q[0]?-1:1)*98*k;p[1]=q[1]+30*k}else if(s.pet)p[1]=clamp(p[1],q[1]+26*k,q[1]+52*k);else if(Math.abs(p[0]-q[0])<95*k)p[1]=Math.min(p[1],q[1]+56*k)}order.push({s,k:s.k,x:p[0],y:p[1],h:HGT*s.s*k*f*(s.mark?1.05:1),f:s.f,r:A[s.t].v})}
  if(S){for(const i of seen){const b=S.built[i],p=P(xs[i],ys[i]);if(b)hero(order,b.k,i,p,k,f);if(S.gift[i]){const q=P(xs[i]+70,ys[i]-70);order.push({k:'drain',x:q[0],y:q[1],h:46*k*f,f:0,r:A[i].v,feet:FEET})}}}
  order.sort((a,b)=>a.y-b.y);for(const o of order)if(o.mat)mat(g,o,k,f);for(const o of order)put(g,o,k,f);
 }
@@ -122,7 +125,17 @@ function hero(o,k,i,p,q,f){const[n2,s]=HERO[k],a=A[i],age=clamp(S.m-S.built[i].m
 /* a coloured paper coaster under anything you built, so it stands out even from far away */
 function mat(g,o,k,f){const w=o.h*SP[o.k].w/SP[o.k].h,r=Math.max(w*.5,o.h*.42)*(o.hero==='trees'?1.35:1.08),y=o.y-o.h*.12,n2=14,path=(s,dx=0,dy=0)=>{g.beginPath();for(let i=0;i<n2;i++){const a=TAU*i/n2,q=r*s*(i%2?1:.965);g.lineTo(o.x+Math.cos(a)*q+dx,y+Math.sin(a)*q*.56+dy)}g.closePath()};
  g.fillStyle='rgba(16,6,0,.5)';path(1.03,r*.03,r*.09);g.fill();g.fillStyle=PAPER;path(1.05);g.fill();g.fillStyle=HUE[o.hero];path(.97);g.fill();g.strokeStyle='rgba(255,250,236,.75)';g.lineWidth=Math.max(1,r*.022);g.setLineDash([r*.07,r*.06]);path(.87);g.stroke();g.setLineDash([])}
-function put(g,o,k,f){stamp(g,o.k,o.x,o.y,o.h,o.f);const hat=WEAR[o.k];if(hat){const x=o.x+hat[0]*(o.f?-1:1)*o.h*SP[o.k].w/SP[o.k].h,y=o.y-hat[1]*o.h,r=o.h*.175;g.fillStyle=PAPER;g.beginPath();for(let i=0;i<11;i++){const a=TAU*i/11,q=r*(i%2?1.05:.98);g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q*.92)}g.fill();spot(g,'f_1',x,y,r*1.72,0)}const ft=o.feet||o.s&&o.s.feet;if(!ft)return;const s=SP[o.k],w=o.h*s.w/s.h,d=Math.min(34*k*clamp(f,1,1.9),o.h*.42);for(const q of ft){const dead=q[3]>=o.r,l=q[2]>.86;if(l)spot(g,any(LF,q[3]),o.x+q[0]*w,o.y+q[1]*o.h,d,q[2]*9);else spot(g,any(dead?FD:FF,q[2]),o.x+q[0]*w,o.y+q[1]*o.h,d*(.8+q[3]*.35),q[3]*6)}}
+function put(g,o,k,f){stamp(g,o.k,o.x,o.y,o.h,o.f);const hat=WEAR[o.k];if(hat){const x=o.x+hat[0]*(o.f?-1:1)*o.h*SP[o.k].w/SP[o.k].h,y=o.y-hat[1]*o.h,r=o.h*.175;g.fillStyle=PAPER;g.beginPath();for(let i=0;i<11;i++){const a=TAU*i/11,q=r*(i%2?1.05:.98);g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q*.92)}g.fill();spot(g,'f_1',x,y,r*1.72,0)}const ft=o.s&&o.s.feet;if(!ft||o.s.g)return;const s=SP[o.k],w=o.h*s.w/s.h,d=Math.min(34*k*clamp(f,1,1.9),o.h*.42);for(const q of ft)if(q[2]>.45)spot(g,any(LF,q[3]),o.x+q[0]*w,o.y+q[1]*o.h,d*.8,q[2]*9)}
+/* ---- name tags: the block's name on paper, with a garland of ten under it. One marigold dries for every tenth of wellbeing lost ---- */
+const TAG=new Map();document.fonts&&document.fonts.ready.then(()=>{TAG.clear();wake()});
+function tag(i,near4,px){const r=REG[regOf[i]],v=near4?Math.round(A[i].v*10):10,key=[near4?i:'r'+regOf[i],v,px].join();let c=TAG.get(key);if(c)return c;if(TAG.size>400)TAG.clear();
+ const F=`600 ${px}px Mukta,sans-serif`;c=cv(1,1);let g=c.getContext('2d');g.font=F;const tw=g.measureText(r.name).width,d=px*1.24,gw=near4?d*.83*9:0,w=Math.max(tw+px*1.1,0),h=px*1.42,pad=px*.5;c.width=Math.ceil(Math.max(w,gw+d)+pad*2);c.height=Math.ceil(h+pad*2+(near4?d*1.25:0));g=c.getContext('2d');
+ const x=c.width/2,y=pad+h/2,q=rnd(i*91+7),j=()=>(q()-.5)*px*.16;g.shadowColor='rgba(6,8,4,.6)';g.shadowBlur=px*.3;g.shadowOffsetY=px*.14;
+ if(near4){const at=e=>[x+(e/9-.5)*gw,y+h*.5+d*.18+Math.sin(e/9*Math.PI)*d*.42];g.strokeStyle='#e9dcc0';g.lineWidth=px*.1;g.beginPath();for(let e=0;e<=9;e++)g.lineTo(...at(e));g.stroke();for(let e=0;e<10;e++){const p=at(e),dead=e>=v;g.filter=dead?'none':'brightness(1.18) saturate(1.1)';spot(g,dead?FD[e%FD.length]:FF[(e*3+i)%FF.length],p[0],p[1],d*(dead?.8:1.04),q())}g.filter='none'}
+ g.fillStyle=PAPER;g.beginPath();for(const[a,b]of[[-w/2,-h/2],[0,-h/2],[w/2,-h/2],[w/2,h/2],[0,h/2],[-w/2,h/2]])g.lineTo(x+a+j(),y+b+j());g.fill();g.shadowColor='transparent';g.font=F;g.textAlign='center';g.textBaseline='middle';g.fillStyle=INK;g.fillText(r.name,x,y+px*.09);c.top=y;TAG.set(key,c);return c}
+function tags(g,sc,X,Y){const near4=C.m<TAGM;if(!near4&&busy)return;const gap=W<560?7*D:0,k=D/view.m,px=Math.round((near4?clamp(17/view.m,13,19):13)*D),used=[];const put2=(i,p)=>{const c=tag(i,near4,px),x=p[0]*sc+X,y=p[1]*sc+Y;if(x<-c.width||x>gl.width+c.width||y<-c.height||y>gl.height+c.height)return;const b=[x-c.width*.42-gap,y-px*.7-gap,x+c.width*.42+gap,y+px*.7+gap];if(!near4){if(used.some(u=>b[0]<u[2]&&b[2]>u[0]&&b[1]<u[3]&&b[3]>u[1]))return;used.push(b)}g.drawImage(c,Math.round(x-c.width/2),Math.round(y-c.top))};
+ if(near4)for(const t of T){const p=view.P(xs[t.i],ys[t.i]);put2(t.i,[p[0],p[1]+75*k])}
+ else for(const r of [...REG].sort((a,b)=>b.l.length-a.l.length)){const p=view.P(xs[r.at],ys[r.at]);put2(r.at,[p[0],p[1]+26*k])}}
 /* ---- traffic: cut-outs pushed along the real streets, eight steps a second like stop-motion ---- */
 const ends=new Map(),ek=p=>Math.round(p[0]/6)+','+Math.round(p[1]/6);for(const r of BIG){for(const[e,p]of[[0,r[0]],[1,r[r.length-1]]]){const k=ek(p);ends.has(k)||ends.set(k,[]);ends.get(k).push([r,e])}r.L=[0];for(let i=1;i<r.length;i++)r.L.push(r.L[i-1]+Math.hypot(r[i][0]-r[i-1][0],r[i][1]-r[i-1][1]))}
 const CAR=[];{const r=rnd(99),tot=BIG.reduce((a,b)=>a+b.L[b.length-1],0);for(let i=0;i<120;i++){let d=r()*tot,q=0;while(d>BIG[q].L[BIG[q].length-1]&&q<BIG.length-1)d-=BIG[q++].L[BIG[q-1].length-1];const k=['auto','auto','auto','scooter','bus','auto','scooter','cow'][i%8];CAR.push({r:BIG[q],d,e:r()<.5?1:-1,k,v:{auto:26,scooter:30,bus:20,cow:4}[k]*(.8+r()*.4),h:{auto:.42,scooter:.34,bus:.44,cow:.36}[k],w:r()})}}
@@ -169,6 +182,7 @@ function frame(dt,force){if(!all)return;
  if(over.size){for(const o of order)if(!over.has(o))for(const e of over)if(o.y>e.y&&o.y-o.h<e.y&&Math.abs(o.x-e.x)<(o.h*SP[o.k].w/SP[o.k].h+e.h*SP[e.k].w/SP[e.k].h)*.52){over.add(o);break}for(const o of order)if(over.has(o))put(g,o,k,f)}
  /* what the chosen thing would still fix: the shorter of shelter, the darker */
  if(kit&&!busy)for(const t of T)if(lens[t.i]){g.beginPath();view.hex(t.i,1);g.fillStyle=`rgba(22,14,34,${[0,.3,.44,.56][lens[t.i]]})`;g.fill()}
+ g.restore();tags(g,sc,X,Y);g.save();g.translate(X,Y);g.scale(sc,sc);
  /* where you are pointing */
  const i=hover>=0&&!busy&&!over_()?hover:sel;if(i>=0){const path=s=>{g.beginPath();for(let j=0;j<6;j++){const a=TAU*(j+.5)/6,p=view.P(xs[i]+Math.cos(a)*R*s,ys[i]+Math.sin(a)*R*s);g.lineTo(p[0],p[1])}g.closePath()};
   const c=kit&&!(S&&S.built[i])||i===sel&&S&&S.built[i];if(c){g.fillStyle='rgba(255,250,236,.16)';for(const j of T[i].near){g.beginPath();for(let e=0;e<6;e++){const a=TAU*(e+.5)/6,p=view.P(xs[j]+Math.cos(a)*R*.97,ys[j]+Math.sin(a)*R*.97);g.lineTo(p[0],p[1])}g.fill()}}
@@ -177,7 +191,8 @@ function frame(dt,force){if(!all)return;
  g.restore();sheet(g,t0);radar();dirty=false}
 const over_=()=>over;
 function radar(){const q=rad.width/120,ry=rad.height/72,key=[C.x|0,C.y|0,C.m,A.map(a=>Math.round(a.v*10)).join(''),S&&Object.keys(S.built).join(),W,H].join();if(key===radKey)return;radKey=key;const g=rx,[a,b]=uv(...radarAt),P=(x,y)=>{const[c,d]=uv(x,y);return[((c-a)/radarM+60)*q,(36-(d-b)*SQ/radarM)*ry]};g.fillStyle='#efe4cf';g.fillRect(0,0,rad.width,rad.height);
- for(const t of T){const v=A[t.i].v;g.beginPath();for(let j=0;j<6;j++){const w=TAU*(j+.5)/6,p=P(xs[t.i]+Math.cos(w)*R*1.04,ys[t.i]+Math.sin(w)*R*1.04);g.lineTo(p[0],p[1])}g.fillStyle=`rgb(${mix(96,242,v)|0},${mix(74,138,v)|0},${mix(58,28,v)|0})`;g.fill()}
+ for(const t of T){const v=A[t.i].v;g.beginPath();for(let j=0;j<6;j++){const w=TAU*(j+.5)/6,p=P(xs[t.i]+Math.cos(w)*R*1.04,ys[t.i]+Math.sin(w)*R*1.04);g.lineTo(p[0],p[1])}g.fillStyle=`rgb(${mix(150,58,v)|0},${mix(112,112,v)|0},${mix(74,52,v)|0})`;g.fill()}
+ g.strokeStyle='#efe4cf';g.lineWidth=.55*q;g.beginPath();for(const e of EDGES[1]){g.moveTo(...P(...e[0]));g.lineTo(...P(...e[1]))}g.stroke();
  g.lineJoin='round';g.strokeStyle=PAPER;g.lineWidth=1.1*q;g.beginPath();for(const r of BIG)if(r.tag<2)r.forEach((p,i)=>{const o=P(p[0],p[1]);i?g.lineTo(...o):g.moveTo(...o)});g.stroke();for(const m of RAIL){g.beginPath();m.forEach((p,i)=>{const o=P(p[0],p[1]);i?g.lineTo(...o):g.moveTo(...o)});g.strokeStyle=m.tag?'#c2347f':'#2f6fc4';g.lineWidth=1.7*q;g.stroke()}
  if(S)for(const i in S.built){const p=P(xs[i],ys[i]);g.beginPath();g.arc(p[0],p[1],2.6*q,0,TAU);g.fillStyle=HUE[S.built[i].k];g.fill();g.strokeStyle='#fff';g.lineWidth=q;g.stroke()}
  const[c,d]=uv(C.x,C.y),w=W*C.m/radarM*q,h=H*C.m/radarM*ry,x=((c-a)/radarM+60)*q-w/2,y=(36-(d-b)*SQ/radarM)*ry-h/2;g.strokeStyle=INK;g.lineWidth=1.8*q;g.strokeRect(x,y,w,h)}

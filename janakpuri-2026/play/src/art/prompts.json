@@ -14,13 +14,6 @@
   "h": 1024
  },
  {
-  "id": "leaf-1",
-  "p": "overhead close-up photograph of dense fresh green mango leaves piled tightly together filling the whole frame, hard sunlight, deep shadows, sharp",
-  "seed": 7,
-  "w": 1024,
-  "h": 1024
- },
- {
   "id": "dark-1",
   "p": "photograph of a dark out of focus garden hedge at the edge of sunlight, deep black shadows, green bokeh, background only, nothing in focus",
   "seed": 7,
@@ -152,5 +145,26 @@
   "seed": 7,
   "w": 704,
   "h": 704
+ },
+ {
+  "id": "earth-1",
+  "seed": 5,
+  "w": 1024,
+  "h": 1024,
+  "p": "top down photo texture of dry dusty cracked brown earth with a little dead straw, uniform, soft light, low contrast"
+ },
+ {
+  "id": "grass-1",
+  "seed": 5,
+  "w": 1024,
+  "h": 1024,
+  "p": "overhead photograph straight down of short dense dark green lawn grass, even soft light, fine uniform texture, low contrast, no flowers, no objects"
+ },
+ {
+  "id": "grass-2",
+  "seed": 12,
+  "w": 1024,
+  "h": 1024,
+  "p": "top down photo texture of dark green clover and moss ground cover, small leaves, uniform, soft overcast light, low contrast"
  }
 ]

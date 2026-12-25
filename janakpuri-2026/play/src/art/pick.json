@@ -1,7 +1,7 @@
 {
  "fresh": "fresh-1",
  "dry": "dry-1",
- "leaf": "leaf-1",
+ "leaf": "grass-2",
  "dark": "dark-1",
  "heads": [
   [
@@ -158,5 +158,7 @@
    "mleaf-1_1",
    84
   ]
- }
+ },
+ "ground": "grass-1",
+ "earth": "earth-1"
 }

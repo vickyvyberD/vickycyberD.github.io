@@ -21,7 +21,9 @@ art={}
 def b64(im,q,**k):
     b=io.BytesIO();im.save(b,'WEBP',quality=q,method=6,**k);return 'data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode(),len(b.getvalue())
 size={}
-for k,im,s,q in[('fresh',tile(fr),620,74),('dry',tile(dr),620,62),('leaf',ImageEnhance.Color(tile(R(pick['leaf']))).enhance(.95),420,62),('dark',ImageEnhance.Brightness(R(pick['dark']).filter(ImageFilter.GaussianBlur(14))).enhance(.62),320,60)]:
+def tone(im,flat,mul):                            # calm a texture: pull it towards its own average, then tint it
+    a=np.asarray(im).astype(float);w=np.asarray(im.filter(ImageFilter.GaussianBlur(60))).astype(float);m=a.mean((0,1));a=(a-w)*flat+m;return Image.fromarray(np.clip(a*mul,0,255).astype(np.uint8))
+for k,im,s,q in[('fresh',tone(tile(R(pick['ground'])),.8,[1.16,1.05,1.0]),560,60),('dry',tone(tile(R(pick['earth'])),.9,[.60,.55,.52]),480,58),('leaf',tone(tile(R(pick['leaf'])),1,[1.12,1.12,.95]),420,60),('dark',ImageEnhance.Brightness(R(pick['dark']).filter(ImageFilter.GaussianBlur(14))).enhance(.62),320,60)]:
     im=im.resize((s,s),Image.LANCZOS);im.save(f'{out}/{k}.png');art[k],size[k]=b64(im,q)
 S=[]
 def head(im,c,k,z=104):                          # one flower, cut round with an uneven petal edge

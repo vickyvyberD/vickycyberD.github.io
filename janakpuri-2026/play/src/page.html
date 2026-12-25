@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Janakpuri play 2026</title>
-<meta name="claude:search" content="A turn-based strategy game on a map of Janakpuri, Delhi, that looks like a photo collage: a blue market cart heaped with real-looking marigolds, with ink-drawn paper cut-outs of houses, trees, autos, buses, cows and metro trains standing in the flowers. Streets come from OpenStreetMap. Each turn is a month of 2026 with its real smog, heat and rain. Flowers wilt where people struggle. Place buses, trees, drains and clinics to keep 79 tiles in good shape.">
+<meta name="claude:search" content="A turn-based strategy game on a map of Janakpuri, Delhi, that looks like a photo collage: a blue market cart planted with grass and divided into named blocks, with ink-drawn paper cut-outs of houses, trees, autos, buses, cows and metro trains standing in it. Streets come from OpenStreetMap. Each turn is a month of 2026 with its real smog, heat and rain. Each tile wears a garland of ten marigolds that dry up as people struggle. Place buses, trees, drains and clinics to keep 79 tiles in good shape.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /*CSS*/
@@ -29,14 +29,14 @@
 <div id="say" role="status"></div>
 <dialog id="intro" aria-labelledby="it"><div class="cut"><div>
   <h2 id="it">You already know how bad 2026 gets</h2>
-  <p>Take Janakpuri through it again, month by month. Marigolds are fresh where people are doing well and dry up where they aren’t. The strip along the bottom shows the real smog, heat and rain that are coming. Drag to move, scroll or pinch to zoom.</p>
+  <p>Take Janakpuri through it again, month by month. Blue borders mark the blocks. Under each name hang ten marigolds: one dries for every 10% of wellbeing lost, and the grass turns to dust. The strip along the bottom shows the real smog, heat and rain that are coming. Drag to move, scroll or pinch to zoom.</p>
   <ul id="rules"></ul>
   <button class="go cut b" id="start" type="button">Start in January</button>
   <details><summary>Exact rules and sources</summary>
    <p>The board is 79 tiles, each 300 m across, cut from OpenStreetMap. Each month brings each hazard at strength 0 to 3. A tile loses 10% for every level of strength it isn’t sheltered from, and gains 10% back in a month with no loss.</p>
    <p>Buses, trees and drains give 2 shelter on their own tile and 1 on each tile around it, up to 3. Tiles that are at least 15% park start with 1 shelter from heat and rain. Tiles on or beside a metro station start with 1 shelter from smog. A clinic, or a real hospital on or beside the tile, gives 10% back every month.</p>
    <p>Your budget grows by 10 a month, plus 1 for each tile with a metro station, mall or market that is at 50% or better. Your score is average wellbeing over the 12 months. Every tile counts the same, however few of its buildings have been mapped.</p>
-   <h3>Real</h3><p>Streets, buildings, parks, hospitals, markets, stations and block names: OpenStreetMap, downloaded 24 December 2026, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">ODbL</a>. OpenStreetMap has the streets but only some of the houses, so plain houses fill the bare lanes. All houses are drawn far larger than life, and only some of them show at once. The flowers, trees, animals and traffic are decoration and never affect the rules. Monthly averages: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, with PM2.5 from the Copernicus CAMS model, not a street-level sensor. December runs to the 23rd.</p>
+   <h3>Real</h3><p>Streets, buildings, parks, hospitals, markets, stations and block names: OpenStreetMap, downloaded 24 December 2026, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">ODbL</a>. OpenStreetMap has the streets but only some of the houses, so plain houses fill the bare lanes. All houses are drawn far larger than life, and only some of them show at once. Block borders are approximate: each tile takes the nearest block name on the map, so they aren’t official boundaries. The houses, animals and traffic are decoration and never affect the rules. Monthly averages: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, with PM2.5 from the Copernicus CAMS model, not a street-level sensor. December runs to the 23rd.</p>
    <p>Strength steps. Smog: mean PM2.5 of 60, 90 and 115 µg/m³. Heat: mean daily high of 32, 35 and 38 °C. Rain: 50, 100 and 200 mm in the month.</p>
    <h3>Made up</h3><p>Prices, shelter and percentages are chosen to make a good game. They do not measure what a bus, tree, drain or clinic would do in Janakpuri.</p>
    <p>Inspired by Andrej Karpathy’s <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">strategy-game map of the United States</a>. Not connected with it. The flowers and drawings were made with an AI image model (SDXL-Lightning), then cut out and inked for this game. They aren’t photos or pictures of real places. Fonts: Kalam and Mukta, SIL Open Font License.</p>
