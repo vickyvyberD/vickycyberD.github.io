@@ -4,73 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A real web audit: my own website, by Ohm R Vignesh</title>
-<meta name="description" content="Seven problems I found on my own old website, with the evidence, the fix and measurements before and after.">
+<script>location.replace('https://vickyvyberd.github.io/audit.html' + location.search + location.hash);</script>
+<meta http-equiv="refresh" content="0; url=https://vickyvyberd.github.io/audit.html">
 <link rel="canonical" href="https://vickyvyberd.github.io/audit.html">
-<link rel="icon" href="img/icon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#ffd23f">
+<meta name="description" content="Seven problems I found on my own old website, with the evidence, the fix and measurements before and after.">
 <meta property="og:title" content="A real web audit: my own website">
 <meta property="og:description" content="Seven problems, the evidence, the fix, and the numbers before and after.">
 <meta property="og:image" content="https://vickyvyberd.github.io/img/share.png">
-<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:12px;padding:20px;box-sizing:border-box;background:#ffd23f;color:#1b1508;font:19px/1.5 "Helvetica Neue",Arial,sans-serif}h1{margin:0;font-size:36px;line-height:1.1}p{margin:0}a{color:inherit;font-weight:700;overflow-wrap:anywhere}</style>
 </head>
 <body>
-<a class="skip" href="#findings">Skip to the findings</a>
-<header class="top">
-  <a href="index.html">Ohm R Vignesh</a>
-  <nav aria-label="Main"><a href="index.html#services">Services</a><a href="index.html#projects">Projects</a><a href="index.html#contact">Contact</a></nav>
-</header>
 <main>
-<section class="verdict">
-  <div><h1>My old website looked impressive and hid my work</h1>
-  <p class="lead">On a phone it showed no menu. It never linked to a single project. On a slow phone it froze for about three seconds while it loaded. Here is the full audit, in the form I would send you.</p></div>
-  <div class="shots"><figure><img src="img/old-phone.webp" width="390" height="844" alt="The old site on a phone: a logo in the top bar and no menu button"><figcaption>On a phone, no menu (problem 2)</figcaption></figure><figure><img src="img/old-blocked.webp" width="390" height="844" alt="The old site further down with its animation script blocked: an empty dark screen under the logo"><figcaption>When one script fails, no words (problem 4)</figcaption></figure></div>
-</section>
-
-<section class="score">
-  <div>
-    <h2>Before and after</h2>
-    <p class="lead">Lower is better for everything except the score.</p>
-    <p style="margin-top:14px">The automatic checks also gave the old site 100 out of 100 for accessibility and for search. They missed most of the list below, which is why I test by hand as well.</p>
-  </div>
-  <dl class="bars">
-        <div><dt>Speed score out of 100</dt>
-          <dd><span>Old</span><i style="--v:.52">52</i></dd><dd class="new"><span>New</span><i style="--v:1">100</i></dd></div>
-        <div><dt>Time the page was frozen while loading</dt>
-          <dd><span>Old</span><i style="--v:1">3.1 s</i></dd><dd class="new"><span>New</span><i style="--v:0">under 0.1 s</i></dd></div>
-        <div><dt>Time until the main text showed</dt>
-          <dd><span>Old</span><i style="--v:1">3.7 s</i></dd><dd class="new"><span>New</span><i style="--v:.43">1.6 s</i></dd></div>
-        <div><dt>Time until anything showed</dt>
-          <dd><span>Old</span><i style="--v:1">2.8 s</i></dd><dd class="new"><span>New</span><i style="--v:.32">0.9 s</i></dd></div>
-        <div><dt>Download size</dt>
-          <dd><span>Old</span><i style="--v:1">249 KB</i></dd><dd class="new"><span>New</span><i style="--v:.65">162 KB</i></dd></div>
-  </dl>
-</section>
-
-<section id="findings" class="tintband">
-  <h2>Seven problems, worst first</h2>
-  <ol class="finds">
-    <li><b>1</b><div><h3>Nobody could see any work</h3></div><dl><div><dt>What I saw</dt><dd>“View work” jumped to a list of jobs. The only link to another website on the whole page was LinkedIn.</dd></div><div><dt>Fix</dt><dd>Four live projects, each opening in one tap.</dd></div></dl></li>
-    <li><b>2</b><div><h3>No menu on phones</h3></div>
-      <dl><div><dt>What I saw</dt><dd>At 680 pixels wide and below, all five menu links were hidden and nothing replaced them. The page was more than nine phone screens long, so visitors had to scroll through everything to reach the contact details.</dd></div><div><dt>Fix</dt><dd>The menu stays visible at every size, with links tall enough for a thumb.</dd></div></dl></li>
-    <li><b>3</b><div><h3>The page froze while it loaded</h3></div><dl><div><dt>What I saw</dt><dd>The browser was blocked for 3.1 seconds in total. The 3D scene and its animation tools were 167 KB of script, and all of it was decoration.</dd></div><div><dt>Fix</dt><dd>No 3D and no animation library. The only script on the new page writes your email for you.</dd></div></dl></li>
-    <li><b>4</b><div><h3>One failed download left it blank</h3></div><dl><div><dt>What I saw</dt><dd>Everything below the first screen started invisible and waited for an animation script from another company’s server. When I blocked that script, all 33 blocks of content I checked stayed hidden.</dd></div><div><dt>Fix</dt><dd>The words are in the page itself, so they show even with scripts turned off.</dd></div></dl></li>
-    <li><b>5</b><div><h3>It spoke to recruiters</h3></div><dl><div><dt>What I saw</dt><dd>The page asked for “senior frontend, UX engineering, and AI-augmented product roles”. A business owner had no service to choose.</dd></div><div><dt>Fix</dt><dd>Four services in plain words, each with something to open and a way to ask.</dd></div></dl></li>
-    <li><b>6</b><div><h3>Shared links looked broken</h3></div><dl><div><dt>What I saw</dt><dd>There was no preview picture or text for WhatsApp and LinkedIn to show, and the browser tab icon was missing.</dd></div><div><dt>Fix</dt><dd>A preview picture, a title, a short description and an icon.</dd></div></dl></li>
-    <li><b>7</b><div><h3>The mouse pointer was replaced</h3></div><dl><div><dt>What I saw</dt><dd>The normal pointer was switched off everywhere except over links and buttons, and a small glowing dot was drawn in its place. The dot is drawn by a script, so it stops whenever the page freezes.</dd></div><div><dt>Fix</dt><dd>The normal pointer, which everyone already knows.</dd></div></dl></li>
-  </ol>
-</section>
-
-<section class="score">
-  <div><h2>How I tested</h2></div>
-  <div>
-    <p>Speed was measured with Lighthouse 13.9.1 on its standard phone profile: a slow 4G connection and a processor slowed down four times. I ran each version three times and used the middle result. The old site was tested at its public address, and the new one on my computer before it went online.</p>
-    <p style="margin-top:14px">The computer I tested on has no graphics card, which makes 3D slower than it is on most real phones. A recent phone would probably freeze for less time than this.</p>
-    <p style="margin-top:14px">I checked the rest by hand in Chromium at 390 and 1280 pixels wide, with scripts on, off and blocked. The tests and this report were made with AI assistance on 24 December 2026.</p>
-    <p style="margin-top:28px"><a class="btn noprint" href="index.html#contact">Ask for an audit of your site</a></p>
-  </div>
-</section>
+<h1>This website has moved</h1>
+<p>It is now at <a href="https://vickyvyberd.github.io/audit.html">vickyvyberd.github.io/audit.html</a></p>
 </main>
-<footer><span>Ohm R Vignesh, Delhi, India</span><span>vigneshv166@gmail.com</span><nav aria-label="Legal"><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms and conditions</a></nav></footer>
 </body>
 </html>
