@@ -1,0 +1,156 @@
+[
+ {
+  "id": "fresh-1",
+  "p": "overhead close-up photograph of a dense pile of fresh orange and yellow marigold flower heads packed tightly together, no gaps, filling the whole frame, hard sunlight, sharp, vivid, indian flower market",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "dry-1",
+  "p": "overhead close-up photograph of a dense pile of dead withered dry brown marigold flower heads packed tightly together, filling the whole frame, dusty, faded, hard sunlight, sharp",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "leaf-1",
+  "p": "overhead close-up photograph of dense fresh green mango leaves piled tightly together filling the whole frame, hard sunlight, deep shadows, sharp",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "dark-1",
+  "p": "photograph of a dark out of focus garden hedge at the edge of sunlight, deep black shadows, green bokeh, background only, nothing in focus",
+  "seed": 7,
+  "w": 1024,
+  "h": 1024
+ },
+ {
+  "id": "mleaf-1",
+  "p": "photograph of three single green mango leaves, top view, separate, on plain white background, hard sunlight, sharp",
+  "seed": 7,
+  "w": 1024,
+  "h": 768
+ },
+ {
+  "id": "clinic-3",
+  "p": "black ink manga pen drawing of a small two storey flat roofed clinic building with solid walls, a door, windows, and one large plus sign on the front wall, fine hatching, grey screentone shading, bold clean outline, single isolated object with empty margin around it, centered, plain white background, monochrome, no text",
+  "seed": 33,
+  "w": 832,
+  "h": 832
+ },
+ {
+  "id": "bus-1",
+  "p": "black ink manga pen drawing of a modern city electric bus, full vehicle, three quarter side view, fine hatching, grey screentone shading, bold clean outline, single isolated object, centered, plain white background, monochrome, no text",
+  "seed": 7,
+  "w": 1024,
+  "h": 704
+ },
+ {
+  "id": "house1-1",
+  "p": "black ink manga pen drawing of a narrow four storey delhi apartment house with balconies and a water tank on the flat roof, full building, front three quarter view, fine hatching, grey screentone shading, bold clean outline, single isolated object, centered, plain white background, monochrome, no text",
+  "seed": 7,
+  "w": 704,
+  "h": 960
+ },
+ {
+  "id": "house2-1",
+  "p": "black ink manga pen drawing of a small three storey indian house with balcony, laundry hanging, flat roof, full building, fine hatching, grey screentone shading, bold clean outline, single isolated object, centered, plain white background, monochrome, no text",
+  "seed": 7,
+  "w": 768,
+  "h": 896
+ },
+ {
+  "id": "house3-1",
+  "p": "black ink manga pen drawing of a wide five storey indian housing society apartment block with many windows, flat roof with water tanks, full building, fine hatching, grey screentone shading, bold clean outline, single isolated object, centered, plain white background, monochrome, no text",
+  "seed": 7,
+  "w": 960,
+  "h": 832
+ },
+ {
+  "id": "house4-1",
+  "p": "black ink manga pen drawing of a two storey indian corner shop house with awning and shutters, full building, fine hatching, grey screentone shading, bold clean outline, single isolated object, centered, plain white background, monochrome, no text",
+  "seed": 7,
+  "w": 832,
+  "h": 832
+ },
+ {
+  "id": "tree1-3",
+  "p": "black ink manga pen drawing of a lush round bushy tree with a dense leafy canopy full of leaves, short trunk, fine hatching, grey screentone shading, bold clean outline, single isolated object with empty margin around it, centered, plain white background, monochrome, no text",
+  "seed": 33,
+  "w": 832,
+  "h": 832
+ },
+ {
+  "id": "tree2-4",
+  "p": "black ink manga pen drawing of a tall slim cypress shaped tree completely covered in dense drooping leaves, short trunk, fine hatching, grey screentone shading, bold clean outline, single isolated object with empty margin around it, centered, plain white background, monochrome, no text",
+  "seed": 44,
+  "w": 640,
+  "h": 960
+ },
+ {
+  "id": "tree3-1",
+  "p": "black ink manga pen drawing of an old spreading banyan tree with hanging roots, full tree, fine hatching, grey screentone shading, bold clean outline, single isolated object, centered, plain white background, monochrome, no text",
+  "seed": 7,
+  "w": 960,
+  "h": 832
+ },
+ {
+  "id": "market-4",
+  "p": "black ink manga pen drawing of a small fruit shop stall with a striped awning and baskets full of fruit, front view, compact, fine hatching, grey screentone shading, bold clean outline, single isolated object with empty margin around it, centered, plain white background, monochrome, no text",
+  "seed": 44,
+  "w": 832,
+  "h": 832
+ },
+ {
+  "id": "metro-4",
+  "p": "black ink manga pen drawing of a modern subway train, streamlined sloped front with one wide windshield, long carriages behind, on rails, three quarter view, fine hatching, grey screentone shading, bold clean outline, single isolated object with empty margin around it, centered, plain white background, monochrome, no text",
+  "seed": 44,
+  "w": 1024,
+  "h": 704
+ },
+ {
+  "id": "scooter-1",
+  "p": "black ink manga pen drawing of a vintage indian scooter, full vehicle, side view, fine hatching, grey screentone shading, bold clean outline, single isolated object, centered, plain white background, monochrome, no text",
+  "seed": 7,
+  "w": 832,
+  "h": 768
+ },
+ {
+  "id": "auto-1",
+  "p": "black ink manga pen drawing of an indian three wheeled auto rickshaw, tuk tuk, full vehicle, three quarter front view, fine hatching, grey screentone shading, bold clean outline, single isolated object, centered, plain white background, monochrome, no text",
+  "seed": 7,
+  "w": 832,
+  "h": 832
+ },
+ {
+  "id": "cow-1",
+  "p": "black ink manga pen drawing of a plump indian zebu cow lying down with eyes closed, content smile, marigold garland around its neck, full body side view, fine hatching, grey screentone shading, bold clean outline, single isolated object, centered, plain white background, monochrome, no text",
+  "seed": 7,
+  "w": 896,
+  "h": 768
+ },
+ {
+  "id": "dog-1",
+  "p": "black ink manga pen drawing of a sleepy indian street dog curled up asleep, eyes closed smiling, full body, fine hatching, grey screentone shading, bold clean outline, single isolated object, centered, plain white background, monochrome, no text",
+  "seed": 7,
+  "w": 896,
+  "h": 768
+ },
+ {
+  "id": "cat-3",
+  "p": "black ink manga pen drawing of a chubby street cat sitting with eyes closed, content smile, three quarter view, full body, fine hatching, grey screentone shading, bold clean outline, single isolated object with empty margin around it, centered, plain white background, monochrome, no text",
+  "seed": 33,
+  "w": 768,
+  "h": 832
+ },
+ {
+  "id": "pigeon-1",
+  "p": "black ink manga pen drawing of a plump pigeon standing, side view, fine hatching, grey screentone shading, bold clean outline, single isolated object, centered, plain white background, monochrome, no text",
+  "seed": 7,
+  "w": 704,
+  "h": 704
+ }
+]

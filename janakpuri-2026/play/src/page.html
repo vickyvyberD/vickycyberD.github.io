@@ -3,175 +3,68 @@
 <head>
 <meta charset="utf-8">
 <title>Janakpuri play 2026</title>
-<meta name="claude:search" content="A turn-based strategy game in detailed pixel art, on a map of Janakpuri, Delhi, built from real OpenStreetMap streets. Autos, buses, cows and metro trains move between apartment blocks, parks and flowering trees. Each turn is a month of 2026 with its real smog, heat and rain. Place buses, trees, drains and clinics to keep 79 tiles in good shape. Looks like an old top-down street game with a radar and danger stars, plays like a small city builder.">
+<meta name="claude:search" content="A turn-based strategy game on a map of Janakpuri, Delhi, that looks like a photo collage: a blue market cart heaped with real-looking marigolds, with ink-drawn paper cut-outs of houses, trees, autos, buses, cows and metro trains standing in the flowers. Streets come from OpenStreetMap. Each turn is a month of 2026 with its real smog, heat and rain. Flowers wilt where people struggle. Place buses, trees, drains and clinics to keep 79 tiles in good shape.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-/* Auto-rickshaw livery: green below, yellow on top. One palette in both viewer themes, because the city's light is the month's weather. */
-@font-face{font-family:Jersey;src:url(data:font/woff2;base64,%FONT%) format("woff2");font-display:block}
-:root{color-scheme:light;--ink:#1d1a22;--soft:#544c4a;--paper:#fff4d8;--sun:#f7c51e;--leaf:#10593a;--dark:#0b4029;--smog:#7a5747;--heat:#c9500a;--rain:#1767a0;--care:#b3126d}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;overflow:hidden;background:#8f7f72;color:var(--ink);font:19px/1.3 Jersey,"Courier New",monospace;display:flex;flex-direction:column;-webkit-font-smoothing:none}
-h1,h2{font-weight:400;line-height:1.05;margin:0}
-b{font-weight:400}
-a{color:inherit;text-underline-offset:3px}
-button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:0}
-:focus-visible{outline:4px solid #fff;outline-offset:2px}
-svg{fill:currentColor;display:block;flex:none;shape-rendering:crispEdges}
-canvas{image-rendering:pixelated;display:block}
-.box,#kit button,#end,.go,.act,#zoom button,#help{box-shadow:0 0 0 3px var(--ink)}
-#stage{position:relative;flex:1;min-height:0;overflow:hidden}
-#gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
-#gl.aim{cursor:crosshair}#gl:focus-visible{outline-offset:-4px}
-.out{color:#fff;text-shadow:2px 0 var(--ink),-2px 0 var(--ink),0 2px var(--ink),0 -2px var(--ink),2px 2px var(--ink),-2px -2px var(--ink),2px -2px var(--ink),-2px 2px var(--ink),0 4px var(--ink)}
-header{position:absolute;top:14px;left:18px;pointer-events:none}
-h1{display:flex;align-items:center;gap:14px;font-size:34px;color:var(--sun)}
-h1 canvas{height:52px;width:auto}
-#mission{margin:4px 0 0;font-size:19px}
-#top{position:absolute;top:12px;right:18px;display:grid;justify-items:end;gap:5px;pointer-events:none}
-#top>div{display:flex;align-items:center;gap:8px;font-size:18px}
-#top .cash{font-size:36px;line-height:1;color:#7ee08a}#top .cash svg{height:27px;width:auto;filter:drop-shadow(2px 0 var(--ink)) drop-shadow(-2px 0 var(--ink)) drop-shadow(0 2px var(--ink)) drop-shadow(0 -2px var(--ink))}
-#bar{width:150px;height:16px;background:#4a1d1d;box-shadow:0 0 0 3px var(--ink)}#bar i{display:block;height:100%;background:#e8433a;box-shadow:inset 0 5px #ff8a7c}
-#stars{display:flex;gap:3px}#stars svg{width:22px;height:22px;color:#00000066}#stars svg.on{color:var(--sun);filter:drop-shadow(2px 0 var(--ink)) drop-shadow(-2px 0 var(--ink)) drop-shadow(0 2px var(--ink)) drop-shadow(0 -2px var(--ink))}
-#help{pointer-events:auto;background:var(--paper);min-height:44px;padding:0 14px;margin-top:4px}
-#help:hover,.act:hover,#zoom button:hover{background:#fff}
-#lens{position:absolute;left:50%;top:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:7px 14px;width:max-content;max-width:calc(100% - 20px);text-align:center;line-height:1.25;pointer-events:none}
-#lens:empty{opacity:0}
-#shout{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;pointer-events:none;opacity:0;font-size:24px}
-#shout.on{animation:shout 1.9s steps(12) both}#shout b{font-size:clamp(50px,11vw,112px);line-height:1}
-@keyframes shout{0%{opacity:0;transform:scale(1.6)}15%,80%{opacity:1;transform:none}100%{opacity:0}}
-#radar{position:absolute;left:18px;bottom:18px;width:216px;height:130px;background:#2b3a34;box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--sun),0 0 0 9px var(--ink);touch-action:none;cursor:pointer}
-#zoom{position:absolute;left:246px;bottom:12px;display:grid;gap:9px}#zoom button{width:44px;height:44px;background:var(--paper);display:grid;place-items:center;font-size:26px;line-height:1}#zoom svg{width:22px;height:22px}
-/* The radar repeats the board, so it leaves when the whole board is on screen */
-.all #radar{display:none}.all #zoom{left:18px}#all[aria-pressed=true]{background:var(--sun)}
-#card{position:absolute;right:21px;bottom:19px;width:min(350px,calc(100% - 42px));background:var(--paper);padding:14px 16px 13px;z-index:2}
-#card.off{display:none}
-#card h2{font-size:25px;margin-bottom:5px}
-#card p{margin:0 0 6px}#card p.s{color:var(--soft)}
-#card .x{float:right;margin:-14px -16px 0 0;width:44px;height:44px;background:none;display:grid;place-items:center}#card .x svg{width:14px;height:14px}
-.row{display:grid;grid-template-columns:58px 1fr;gap:10px;align-items:center;line-height:1.3;padding:2px 0}
-.row i{display:flex;gap:4px}.row i b{width:14px;height:14px;border:3px solid var(--c)}.row i b.on{background:var(--c)}
-.act{min-height:44px;padding:0 16px;background:var(--sun);margin-top:4px}
-#card.mini{padding:8px 8px 8px 16px}#card.mini .x{display:none}#card.mini .act{margin:0;flex:none}.one{display:flex;align-items:center;justify-content:space-between;gap:12px;line-height:1.25}
-/* Bottom: the year ahead, then what you can do about it */
-footer{background:var(--leaf);color:#fff;box-shadow:0 -4px var(--ink),0 0 #000;position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.6fr) auto;gap:0 20px;padding:27px 21px 10px;align-items:stretch}
-footer::before,dialog>div::before{content:"";position:absolute;inset:0 0 auto;height:14px;background:var(--trim) 0 0/32px 14px;image-rendering:pixelated}
-#year{display:grid;grid-template-columns:50px repeat(12,minmax(0,1fr));grid-template-rows:22px repeat(3,18px);gap:4px 2px;font-size:16px;line-height:18px;margin:0}
-#year .m{text-align:center;line-height:21px}#year .m.now{background:var(--sun);color:var(--ink)}
-#year .c{display:flex;align-items:flex-end;background:var(--dark)}#year .c::after{content:"";display:block;width:100%;height:calc(var(--v)*33.34%);background:var(--c)}
-#year .past{opacity:.4}#year .lit{color:var(--sun)}
-#year .smog{--c:#c9a48f}#year .heat{--c:#ff8a2b}#year .rain{--c:#58b7f2}
-#kit{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;color:var(--ink)}
-#kit button{background:var(--paper);display:grid;grid-template-columns:auto 1fr;gap:0 9px;align-content:center;align-items:center;text-align:left;padding:6px 11px 8px;line-height:1.15;min-height:64px;box-shadow:0 0 0 3px var(--ink),inset 0 -5px #d9c79a}
-#kit .art{width:55px;height:45px;grid-row:1/3}#rules .art{width:55px;height:45px;margin-top:-6px}
-#kit b{font-size:20px}#kit button>span{display:flex;justify-content:space-between;gap:6px;border-bottom:4px solid var(--c);padding-bottom:3px;margin-bottom:4px}#kit small{font-size:16px;color:var(--soft)}#kit [aria-pressed=true]>span{border-color:#fff}
-#kit .p{float:right;font-size:20px}
-#kit button:hover{background:#fff}#kit button[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--sun)}#kit button[aria-pressed=true] small{color:#fff}
-#kit button[aria-disabled=true]:not([aria-pressed=true]){background:#b9b391}
-#end{background:var(--sun);color:var(--ink);font-size:21px;line-height:1.15;padding:0 22px 4px;min-width:150px;min-height:56px;box-shadow:0 0 0 3px var(--ink),inset 0 -6px #c9951a}
-#end:hover{background:#ffdb57}#end:disabled{background:#a79f80;box-shadow:0 0 0 3px var(--ink);cursor:default}
-.credit{grid-column:1/-1;margin:11px 0 0;font-size:16px;line-height:1.3}
-dialog{border:0;padding:0;width:min(610px,calc(100% - 26px));max-height:calc(100% - 26px);color:var(--ink);background:var(--paper);box-shadow:0 0 0 4px var(--ink),0 0 0 9px var(--sun),0 0 0 13px var(--ink)}
-dialog::backdrop{background:#1d1a2288}
-dialog>div{padding:36px 26px 24px;position:relative}
-dialog h2{font-size:34px;margin:0 0 10px}dialog h3{font-size:20px;font-weight:400;margin:16px 0 3px}
-dialog p{margin:0 0 10px;max-width:62ch}
-#rules{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:9px}
-#rules li{display:grid;grid-template-columns:55px 1fr;gap:12px;align-items:center}
-.go{min-height:52px;padding:0 24px 4px;background:var(--sun);font-size:20px;box-shadow:0 0 0 3px var(--ink),inset 0 -5px #c9951a}.go:hover{background:#ffdb57}
-.btns{display:flex;flex-wrap:wrap;gap:12px;margin-left:3px}
-details{margin-top:16px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
-#res{display:flex;align-items:flex-end;gap:16px;margin-bottom:8px}#res .num{font-size:96px;line-height:.85;color:var(--care);flex:none}#res p{margin:0}
-#bars{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;height:130px;margin:16px 0 4px}
-#bars div{display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:15px;line-height:20px}
-#bars s{position:relative;flex:1;text-decoration:none;display:block}#bars s i{position:absolute;bottom:0;left:0;right:0;background:var(--sun);box-shadow:inset 0 0 0 2px var(--ink)}#bars s i+i{background:var(--leaf)}
-#say{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-@media(max-width:1080px){footer{grid-template-columns:minmax(0,1fr) auto;gap:12px 18px}#year{grid-column:1/-1}.credit{margin:0}#lens{top:148px}#top .cash{font-size:30px}
- #kit button{grid-template-columns:minmax(0,1fr) auto}#kit .art{width:44px;height:36px;grid-area:1/1}#kit button>span{display:contents}#kit b{font-size:17px;grid-area:2/1/3/3}#kit .p{font-size:20px;grid-area:1/2;align-self:start}#kit small{font-size:15px;grid-area:3/1/4/3}#kit b{border-top:4px solid var(--c);padding-top:2px}}
-@media(max-width:700px){
- header{top:10px;left:10px}h1{font-size:23px;gap:9px}h1 canvas{height:39px}#mission{font-size:16px}
- #top{top:8px;right:10px;gap:4px}#top .cash{font-size:27px}#top .cash svg{height:20px}#top>div{font-size:15px}#bar{width:84px;height:13px}#stars svg{width:15px;height:15px}#stars{gap:2px}
- #lens{top:92px;left:10px;transform:none;text-align:left;max-width:calc(100% - 74px);font-size:17px;padding:6px 10px}#help{position:absolute;right:0;top:100%;margin-top:12px;background:var(--paper);width:44px;height:44px;min-height:0;padding:0;overflow:hidden;color:transparent}#help::after{content:"?";color:var(--ink);position:absolute;inset:0;display:grid;place-items:center;font-size:24px}
- #radar{left:12px;bottom:12px;width:120px;height:72px;box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--sun),0 0 0 6px var(--ink)}
- #zoom,.all #zoom{left:auto;right:13px;bottom:84px}
- #card{left:11px;right:11px;bottom:11px;width:auto;padding:9px 12px 8px}#card h2{font-size:21px;margin-bottom:2px}#card p{line-height:1.25;margin-bottom:3px;font-size:16px}#card p.s{display:none}#card .row{display:inline-grid;grid-template-columns:auto auto;gap:7px;margin-right:14px;padding:0;font-size:16px}#card .row i b{width:12px;height:12px}#card:not(.mini) .act{position:absolute;right:8px;bottom:8px;margin:0}#card .x{margin:-9px -12px 0 0}#card p.w:has(+.act){padding-right:140px}
- #card.mini{left:146px}
- footer{padding:22px 11px 6px;gap:10px;grid-template-columns:minmax(0,1fr)}
- #year{grid-template-rows:19px repeat(3,12px);line-height:14px;font-size:15px;grid-template-columns:42px repeat(12,minmax(0,1fr))}#year .m{line-height:18px}
- #kit{gap:9px}#kit button{padding:5px 6px 8px;gap:0 6px;min-height:62px;align-content:start}
- #end{min-height:48px}.credit{font-size:15px}.credit span{display:none}
- dialog>div{padding:30px 18px 20px}dialog h2{font-size:28px}#res .num{font-size:78px}
-}
-@media(max-width:700px) and (max-height:700px){#zoom :is(#zin,#zout){display:none}}
-@media(max-height:620px){.credit{display:none}#year{grid-template-rows:20px repeat(3,13px);line-height:15px}#kit button{min-height:52px}}
-@media(prefers-reduced-motion:reduce){#shout.on{animation:none;opacity:0}}
+/*CSS*/
 </style>
 </head>
 <body>
 <main id="stage">
   <canvas id="gl" tabindex="0" role="application" aria-label="Hex map of Janakpuri. Arrow keys move between tiles, 1 to 4 choose what to build, Enter builds, plus and minus zoom, M shows the whole map, N ends the month."></canvas>
-  <header><h1 aria-label="Janakpuri, play 2026"><canvas id="hindi" aria-hidden="true"></canvas><span class="out" style="color:var(--sun)">Play 2026</span></h1><p id="mission" class="out"></p></header>
-  <div id="top"><div class="cash out"><span id="rs"></span><span id="money" aria-label="budget">0</span></div><div class="out"><span id="cond">100%</span><div id="bar" aria-hidden="true"><i></i></div></div><div id="stars" role="img"></div><button id="help" type="button">How to play</button></div>
-  <div id="lens">Loading</div>
-  <div id="shout" class="out" aria-hidden="true"><b></b><span></span></div>
-  <canvas id="radar" width="120" height="72" aria-hidden="true"></canvas>
-  <div id="zoom"><button id="zin" type="button" aria-label="Zoom in">+</button><button id="zout" type="button" aria-label="Zoom out">–</button><button id="all" type="button" aria-label="Show the whole map" aria-pressed="false"></button></div>
-  <section id="card" class="box off"></section>
+  <header><canvas id="sky" role="img" aria-label="Weather"></canvas><div id="name" class="cut"><h1><span lang="hi" aria-label="Janakpuri">जनकपुरी</span><small>Play 2026</small></h1><p id="mission"></p></div></header>
+  <div id="top"><div id="stats" class="cut b"><div class="cash"><span aria-hidden="true">₹</span> <span id="money" aria-label="budget">0</span></div><div id="izzat"><span id="cond">100%</span><div id="bar" aria-hidden="true"><i></i></div></div><span id="danger">Danger</span><div id="stars" role="img"></div></div><button id="help" class="cut" type="button">How to play</button></div>
+  <div id="lens" class="cut b">Loading</div>
+  <div id="shout" aria-hidden="true"><div class="cut"><b></b><span></span></div></div>
+  <div id="map" class="cut b"><canvas id="radar" width="120" height="72" aria-hidden="true"></canvas></div>
+  <div id="zoom"><button id="zin" type="button" class="cut" aria-label="Zoom in"></button><button id="zout" type="button" class="cut b" aria-label="Zoom out"></button><button id="all" class="cut" type="button" aria-label="Show the whole map" aria-pressed="false"></button></div>
+  <section id="card" class="cut off"></section>
 </main>
 <footer>
   <div id="year" role="img"></div>
   <div id="kit" role="group" aria-label="Build"></div>
-  <button id="end" type="button" disabled>End January</button>
+  <button id="end" class="cut b" type="button" disabled>End January</button>
   <p class="credit">Map © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>. Weather<span> and modelled PM2.5</span>: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>.<span> The streets and weather are real, the effects are game rules.</span></p>
 </footer>
 <div id="say" role="status"></div>
-<dialog id="intro" aria-labelledby="it"><div>
+<dialog id="intro" aria-labelledby="it"><div class="cut"><div>
   <h2 id="it">You already know how bad 2026 gets</h2>
-  <p>Take Janakpuri through it again, month by month. The strip along the bottom shows the real smog, heat and rain that are coming. Stars top right show how dangerous this month is. Drag to move, scroll or pinch to zoom.</p>
+  <p>Take Janakpuri through it again, month by month. Marigolds are fresh where people are doing well and dry up where they aren’t. The strip along the bottom shows the real smog, heat and rain that are coming. Drag to move, scroll or pinch to zoom.</p>
   <ul id="rules"></ul>
-  <button class="go" id="start" type="button">Start in January</button>
+  <button class="go cut b" id="start" type="button">Start in January</button>
   <details><summary>Exact rules and sources</summary>
    <p>The board is 79 tiles, each 300 m across, cut from OpenStreetMap. Each month brings each hazard at strength 0 to 3. A tile loses 10% for every level of strength it isn’t sheltered from, and gains 10% back in a month with no loss.</p>
    <p>Buses, trees and drains give 2 shelter on their own tile and 1 on each tile around it, up to 3. Tiles that are at least 15% park start with 1 shelter from heat and rain. Tiles on or beside a metro station start with 1 shelter from smog. A clinic, or a real hospital on or beside the tile, gives 10% back every month.</p>
    <p>Your budget grows by 10 a month, plus 1 for each tile with a metro station, mall or market that is at 50% or better. Your score is average wellbeing over the 12 months. Every tile counts the same, however few of its buildings have been mapped.</p>
-   <h3>Real</h3><p>Streets, buildings, parks, hospitals, markets, stations and block names: OpenStreetMap, downloaded 24 December 2026, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">ODbL</a>. Building heights are mostly estimates and are drawn taller than life. OpenStreetMap has the streets but only some of the houses, so plain houses fill the bare lanes. Those, the trees, paint colours, water tanks, cricket pitches, traffic and cows are decoration and never affect the rules. Monthly averages: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, with PM2.5 from the Copernicus CAMS model, not a street-level sensor. December runs to the 23rd.</p>
+   <h3>Real</h3><p>Streets, buildings, parks, hospitals, markets, stations and block names: OpenStreetMap, downloaded 24 December 2026, <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">ODbL</a>. OpenStreetMap has the streets but only some of the houses, so plain houses fill the bare lanes. All houses are drawn far larger than life, and only some of them show at once. The flowers, trees, animals and traffic are decoration and never affect the rules. Monthly averages: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, with PM2.5 from the Copernicus CAMS model, not a street-level sensor. December runs to the 23rd.</p>
    <p>Strength steps. Smog: mean PM2.5 of 60, 90 and 115 µg/m³. Heat: mean daily high of 32, 35 and 38 °C. Rain: 50, 100 and 200 mm in the month.</p>
    <h3>Made up</h3><p>Prices, shelter and percentages are chosen to make a good game. They do not measure what a bus, tree, drain or clinic would do in Janakpuri.</p>
-   <p>Inspired by Andrej Karpathy’s <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">strategy-game map of the United States</a>. Not connected with it. The look is a nod to old top-down street games. Font: Jersey 20, SIL Open Font License.</p>
+   <p>Inspired by Andrej Karpathy’s <a href="https://karpathy.ai/usaciv/" target="_blank" rel="noopener">strategy-game map of the United States</a>. Not connected with it. The flowers and drawings were made with an AI image model (SDXL-Lightning), then cut out and inked for this game. They aren’t photos or pictures of real places. Fonts: Kalam and Mukta, SIL Open Font License.</p>
   </details>
-</div></dialog>
-<dialog id="over" aria-labelledby="ot"><div>
+</div></div></dialog>
+<dialog id="over" aria-labelledby="ot"><div class="cut"><div>
   <h2 id="ot"></h2>
   <div id="res"><span class="num"></span><p></p></div>
   <div id="bars" role="img"></div>
-  <p id="key">Wellbeing at the end of each month. Green: the same year if nobody builds anything.</p>
+  <p id="key">Wellbeing at the end of each month. Blue: the same year if nobody builds anything.</p>
   <p id="next"></p>
-  <div class="btns"><button class="go" id="again" type="button">Play again</button><button class="act" id="copy" type="button" style="margin:0;min-height:52px">Copy result</button></div>
-</div></dialog>
+  <div class="btns"><button class="go cut b" id="again" type="button">Play again</button><button class="act cut" id="copy" type="button" style="margin:0;min-height:52px;--bg:var(--shade)">Copy result</button></div>
+</div></div></dialog>
 
 <script>
 /*RULES*/
 </script>
 <script>
-/* Built by src/build.sh: edit src/page.html, not this file. City engine: src/city.rs. Map packer: src/pack.cpp. */
-const TILES=/*TILES*/[],CITY="%CITY%",WASM="%WASM%";
+/* Built by src/build.sh: edit the files in src, not this one. Map packer: src/pack.cpp. Board: src/scene.js. */
+const TILES=/*TILES*/[],CITY="%CITY%",ART=/*ART*/{};
 </script>
 <script>
 {
 const $=s=>document.querySelector(s),G=RULES,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,t)=>a+(b-a)*t,el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
-const GRID={
-bus:'.##########.|############|#..#..#..#.#|#..#..#..#.#|#..#..#..#.#|############|############|#.########.#|############|.##......##.|.##......##.',
-trees:'....####....|..########..|.####.#####.|######.#####|##.#########|########.###|.##########.|...######...|.....##.....|.....##.....|....####....',
-drain:'.....##.....|.....##.....|....####....|...######...|..########..|..#.######..|.##.#######.|.##.#######.|.###..#####.|..########..|....####....',
-clinic:'....####....|....####....|....####....|....####....|############|############|############|############|....####....|....####....|....####....|....####....',
-x:'##....##|###..###|.######.|..####..|..####..|.######.|###..###|##....##',
-rs:'########|...##...|....##..|########|....##..|...##...|####....|..##....|...##...|....##..|.....##.',
-star:'.....##.....|.....##.....|....####....|....####....|############|.##########.|..########..|...######...|..########..|..###..###..|.##......##.',
-map:'###.....###|#.........#|#.........#|...........|....###....|....###....|....###....|...........|#.........#|#.........#|###.....###'};
-const svg=k=>{const n='http://www.w3.org/2000/svg',s=document.createElementNS(n,'svg'),p=document.createElementNS(n,'path'),g=GRID[k].split('|');s.setAttribute('viewBox',`0 0 ${g[0].length} ${g.length}`);s.setAttribute('aria-hidden','true');p.setAttribute('d',g.map((r,y)=>[...r.matchAll(/#+/g)].map(m=>`M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`).join('')).join(''));s.append(p);return s};
-{const H=['..........................................................###....', '........................................................#######..', '........................................................#######..', '........................................................##...##..', '.............................................................##..', '.################################################################', '#################################################################', '.################################################################', '..........###..........###......###......###..###.......##...##..', '...##########...##########...#########...###..###.......##...##..', '...##########..###########..###########..###..###..###..##...##..', '...##########..###########..##..###..##..###..###..###..##...##..', '.....###..###..##..##..###..##..###..##..###..###..#######...##..', '.....###..###..##..##..###..##..###..##..###..###..#######...##..', '.....###..###..##..##..###..##..###..##..###..###..####......##..', '.....###..###..##..##..###..##..###..##..########..###.......##..', '.....###..###..######..###..###.###.###...#######..###.......##..', '..#####...###..######..###..#######.###.......###..###.......##..', '..####....###...###....###...######.#.........###...#######..##..', '..........###..........###......###...........###....#####...##..', '.............................................#####...............', '.........................................##..#####...............', '.........................................###....###..............', '..........................................########...............', '...........................................#######...............', '..............................................##.................'],c=$('#hindi'),x=c.getContext('2d'),w=H[0].length+4,h=H.length+5;c.width=w;c.height=h;const put=(dx,dy,f)=>{x.fillStyle=f;H.forEach((r,j)=>[...r].forEach((k,i)=>k==='#'&&x.fillRect(i+dx,j+dy,1,1)))};for(const[a,b]of[[0,1],[4,1],[2,0],[2,3],[1,0],[3,0],[1,3],[3,3],[2,4],[3,4],[1,4]])put(a,b,'#1d1a22');put(2,1,'#fff')}
-$('#rs').append(svg('rs'));$('#all').append(svg('map'));$('#stars').append(...Array.from({length:5},()=>svg('star')));
+const ICON={x:'M4 4l12 12M16 4L4 16',plus:'M10 3v14M3 10h14',minus:'M3 10h14',map:'M3 7V3h4M13 3h4v4M17 13v4h-4M7 17H3v-4M8 10h4M10 8v4',star:'M10 2l2.4 5.1 5.6.7-4.1 3.9 1 5.6L10 14.6l-4.9 2.7 1-5.6L2 7.8l5.6-.7z'};
+const svg=k=>{const n='http://www.w3.org/2000/svg',s=document.createElementNS(n,'svg'),p=document.createElementNS(n,'path');s.setAttribute('viewBox','0 0 20 20');s.setAttribute('aria-hidden','true');p.setAttribute('d',ICON[k]);s.append(p);return s};
+$('#zin').append(svg('plus'));$('#zout').append(svg('minus'));$('#all').append(svg('map'));$('#stars').append(...Array.from({length:5},()=>svg('star')));
 /* A mission name for each month, in the language of the street */
 const MISSION=['Dhuan dhuan','Ped lagao','Naali time','Garmi loading','Pressure cooker','Cooler chalao','Baarish aa gayi','Kashti nikaalo','Thoda aaram','Mausam change','Mask pehno','Final boss: AQI'];
 const KIT={bus:{n:'Bus',s:'Stops smog',c:'--smog',a:'Electric buses'},trees:{n:'Trees',s:'Stop heat',c:'--heat',a:'Trees'},drain:{n:'Drain',s:'Stops rain',c:'--rain',a:'A drain'},clinic:{n:'Clinic',s:'Heals',c:'--care',a:'A clinic'}},KEYS=Object.keys(KIT);
@@ -188,11 +81,9 @@ function drawYear(){const y=$('#year'),out=[el('span')];const now=Math.min(S?S.m
   for(const h of G.HAZ){const l=el('span',kit&&G.KIT[kit].stops===h?'lit':'',HZ[h].n);out.push(l);
     G.MONTHS.forEach((M,i)=>{const c=el('span','c '+h+(i<now?' past':''));c.style.setProperty('--v',M[h]);c.title=`${M.name}: ${h} ${M[h]} of 3. `+(h==='smog'?`PM2.5 averaged ${M.pm} µg/m³`:h==='heat'?`daily highs averaged ${M.hi} °C`:`${M.mm} mm of rain`);out.push(c)})}
   y.replaceChildren(...out);y.setAttribute('aria-label','Hazard strength by month, 0 to 3. '+G.MONTHS.map(M=>`${M.name}: smog ${M.smog}, heat ${M.heat}, rain ${M.rain}`).join('. '))}
-/* The buttons carry pictures drawn by the same engine as the city; board() fills them in */
-const art=i=>{const c=el('canvas','art');c.width=44;c.height=36;c.dataset.art=i;c.setAttribute('aria-hidden','true');return c};
-/* A border strip after Kalamkari cloth: madder ground, ochre edge, one flower and one leaf */
-{const G='yyyyyyyyyyyyyyyy|rrrrcrrrrrrrgrrr|rrrcycrrrrrgggrr|rrcyoycrrrggcggr|rrrcycrrrrrgggrr|rrrrcrrrrrrrgrrr|yyyyyyyyyyyyyyyy'.split('|'),C={y:'#f0b93a',r:'#a5382c',c:'#ffeec6',o:'#e8702a',g:'#2f8a62'},k=el('canvas'),x=k.getContext('2d');k.width=16;k.height=7;G.forEach((l,j)=>[...l].forEach((q,i)=>{x.fillStyle=C[q];x.fillRect(i,j,1,1)}));document.documentElement.style.setProperty('--trim',`url(${k.toDataURL()})`)}
-$('#kit').replaceChildren(...KEYS.map((k,i)=>{const b=el('button'),t=el('span');b.type='button';b.id='k-'+k;b.style.setProperty('--c',`var(${KIT[k].c})`);const n=el('b','',KIT[k].n),p=el('span','p',G.KIT[k].cost);p.setAttribute('aria-label','costs '+G.KIT[k].cost);t.append(n,' ',p);b.append(art(i),t,el('small','',KIT[k].s));b.onclick=()=>choose(kit===k?null:k);return b}));
+/* The buttons carry the same cut-outs as the board; board() fills them in */
+const art=i=>{const c=el('canvas','art');c.width=160;c.height=142;c.dataset.art=i;c.setAttribute('aria-hidden','true');return c};
+$('#kit').replaceChildren(...KEYS.map((k,i)=>{const b=el('button',i%2?'cut b':'cut'),t=el('span');b.type='button';b.id='k-'+k;b.style.setProperty('--c',`var(${KIT[k].c})`);const n=el('b','',KIT[k].n),p=el('span','p',G.KIT[k].cost);p.setAttribute('aria-label','costs '+G.KIT[k].cost);t.append(n,' ',p);b.append(art(i),t,el('small','',KIT[k].s));b.onclick=()=>choose(kit===k?null:k);return b}));
 const RULE=[['bus','--smog','Buses stop smog. They cost 3.'],['trees','--heat','Trees stop heat. They cost 2, but take two months to grow, so plant before April.'],['drain','--rain','Drains stop rain. They cost 3.'],['clinic','--care','Clinics heal their tile and the ones around it, every month. They cost 4.']];
 $('#rules').replaceChildren(...RULE.map(([k,c,t],i)=>{const li=el('li');li.style.setProperty('--c',`var(${c})`);li.append(art(i),el('span','',t+(k==='bus'?' Everything you build also helps the tiles around it.':'')));return li}));
 
@@ -205,19 +96,19 @@ function lensText(){if(!S||over)return'';if(!kit){const n=T.filter(t=>G.outlook(
   const m=lensMonth(kit),h=G.KIT[kit].stops;if(m<0)return `No more ${h} this year`;const n=T.filter(t=>short(t.i,h,m)>0).length;return `${HZ[h].n} in ${G.MONTHS[m].name}: ${plural(n,'tile')} short of shelter`}
 const short=(i,h,m)=>Math.max(0,G.MONTHS[m][h]-G.shelter(T,S,i,h,m));
 let sayT;function say(t){const s=$('#say');clearTimeout(sayT);sayT=setTimeout(()=>s.textContent=t,60)}
-function hud(m=Math.min(S.m,11)){const M=G.MONTHS[m],n=M.smog+M.heat+M.rain;[...$('#stars').children].forEach((s,i)=>s.classList.toggle('on',i<n));$('#stars').setAttribute('aria-label',`Danger ${n} of 5 in ${M.name}`);$('#mission').textContent=`${M.name}: ${MISSION[m]}`}
-function shout(a,b){const s=$('#shout');s.firstChild.textContent=a;s.lastChild.textContent=b;s.classList.remove('on');void s.offsetWidth;s.classList.add('on')}
+function hud(m=Math.min(S.m,11)){const M=G.MONTHS[m],n=M.smog+M.heat+M.rain;[...$('#stars').children].forEach((s,i)=>s.classList.toggle('on',i<n));$('#stars').setAttribute('aria-label',`Danger ${n} of 5 in ${M.name}`);$('#mission').replaceChildren(el('span','',M.name+': '),MISSION[m])}
+function shout(a,b){const s=$('#shout');s.querySelector('b').textContent=a;s.querySelector('span').textContent=b;s.classList.remove('on');void s.offsetWidth;s.classList.add('on')}
 function hide(){$('#card').classList.add('off')}
 function show(...kids){const c=$('#card'),x=el('button','x');x.type='button';x.setAttribute('aria-label','Close');x.append(svg('x'));x.onclick=()=>{sel=-1;hide();refresh()};c.replaceChildren(x,...kids.filter(Boolean));c.classList.remove('off','mini')}
 function tileCard(i){const t=T[i],o=G.outlook(T,S,i),M=G.MONTHS[S.m],b=S.built[i],rows=G.HAZ.filter(h=>M[h]).map(h=>{const r=el('div','row'),d=el('i'),s=Math.min(M[h],G.shelter(T,S,i,h));r.style.setProperty('--c',`var(${HZ[h].c})`);for(let j=0;j<M[h];j++)d.append(el('b',j<s?'on':''));r.append(d,el('span','',`${HZ[h].n} ${M[h]}, sheltered from ${s}`));return r});
   const kinds={hospital:'hospital',clinic:'clinic',school:'school',market:'market',metro:'metro station'},pl=t.places.filter(p=>p[1]&&p[0]!=='school'&&p[0]!=='clinic').slice(0,2).map(p=>p[1]+(p[0]==='metro'?' metro':''));
   const about=[t.park>=G.PARK?`${t.park}% park`:'',...pl].filter(Boolean).join(', ');
   const net=(o.gain-o.loss)*10,now=S.cond[i]*10,then=clamp(now+net,0,100);
-  const act=b&&b.m===S.m?el('button','act',`Take back ${KIT[b.k].n.toLowerCase()}`):null;if(act){act.type='button';act.onclick=()=>undo(i)}
+  const act=b&&b.m===S.m?el('button','act cut',`Take back ${KIT[b.k].n.toLowerCase()}`):null;if(act){act.type='button';act.onclick=()=>undo(i)}
   const has=b?`${KIT[b.k].a} ${G.ready(b,S.m)?'here':'here, still growing until '+G.MONTHS[Math.min(11,b.m+2)].name}. `:S.gift[i]?'New sewer here. ':'';
   show(el('h2','',t.name),el('p','s',has+(about||(t.n?`${plural(t.n,'mapped building')}`:'No buildings mapped here yet'))+'.'),...rows,el('p','w',then===now?`Wellbeing stays at ${now}%.`:`Wellbeing ${now}%, heading to ${then}%.`),act)}
 /* While building, one line with Undo, so the board stays in reach */
-function placedCard(i){const k=S.built[i].k,h=G.KIT[k].stops,b=el('button','act','Undo'),d=el('div','one'),from=S.m+G.KIT[k].wait;b.type='button';b.onclick=()=>undo(i);
+function placedCard(i){const k=S.built[i].k,h=G.KIT[k].stops,b=el('button','act cut','Undo'),d=el('div','one'),from=S.m+G.KIT[k].wait;b.type='button';b.onclick=()=>undo(i);
   d.append(el('span','',`${KIT[k].n} in ${T[i].name}`+(G.KIT[k].wait?from<12?`, ready in ${G.MONTHS[from].name}`:', too late to grow this year':'')),b);show(d);$('#card').classList.add('mini')}
 function undo(i){if(busy)return;if(G.unbuild(S,i)){V.unplace(i);sel=-1;hide();store.put();refresh();say('Taken back.')}}
 function tap(i,touch){if(busy||over||!S)return;if(touch&&kit&&i>=0&&V.width()<40){V.zoom(i);$('#lens').textContent='Closer now. Tap a tile to build, drag to move';return}
@@ -267,72 +158,8 @@ $('#over').addEventListener('cancel',e=>{e.preventDefault();$('#over').close();r
 $('#help').onclick=()=>$('#intro').showModal();$('#start').onclick=()=>$('#intro').close();
 $('#intro').addEventListener('click',e=>{if(e.target===$('#intro'))$('#intro').close()});
 
-/* ---------- the city: drawn by city.wasm (Rust), geometry packed by pack.cpp (C++) ---------- */
-const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-async function board(){
-const{instance:{exports:X}}=await WebAssembly.instantiate(bytes(WASM),{});const pack=bytes(CITY);new Uint8Array(X.memory.buffer,X.inbuf(),pack.length).set(pack);X.load();
-const gl=$('#gl'),cx2=gl.getContext('2d',{alpha:false}),rad=$('#radar'),rx=rad.getContext('2d'),stage=$('#stage'),SZ=300,R=SZ/Math.sqrt(3),SQ=.74,n=T.length;
-for(const c of document.querySelectorAll('[data-art]'))c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(X.memory.buffer,X.icon(+c.dataset.art),44*36*4),44,36),0,0);
-const st=new Uint8Array(X.memory.buffer,X.state(),n*10),rimg=new ImageData(new Uint8ClampedArray(X.memory.buffer,X.radar_pixels(),120*72*4),120,72);
-const xs=T.map(t=>SZ*(t.q+t.r/2)),ys=T.map(t=>1.5*R*t.r),A=T.map(()=>({v:1,to:1,y:0,vy:0,delay:0}));
-for(const t of T)st[t.i*10+6]=['metro','market','hospital'].reduce((a,k,j)=>a|(t.places.some(p=>p[0]===k)?1<<j:0),0);
-/* camera: centre in metres, metres per pixel, and one fixed turn that suits the shape of the screen */
-const C={x:0,y:0,m:4,ca:1,sa:0};let P=2,W=1,H=1,img,all=null,goal=null,saved=null,last=0,t0=0;
-const uv=(x,y)=>[x*C.ca+y*C.sa,-x*C.sa+y*C.ca],xy=(u,v)=>[u*C.ca-v*C.sa,u*C.sa+v*C.ca];
-const TOP=()=>stage.clientWidth>1080?70:stage.clientWidth>700?150:150,LOW=()=>14;
-function whole(){let best;for(const a of W<H?[-1.75,-1.5,-1.25,-.75,.75,1.25,1.5,1.75]:[-.75,-.5,.35,.6,.8]){const c=Math.cos(a),s=Math.sin(a);let b=[1e9,1e9,-1e9,-1e9];xs.forEach((x,i)=>{const u=x*c+ys[i]*s,v=-x*s+ys[i]*c;b=[Math.min(b[0],u-170),Math.min(b[1],v-170),Math.max(b[2],u+170),Math.max(b[3],v+170)]});
-  const h=H-(TOP()+LOW())/P,m=Math.max((b[2]-b[0])/(W-12),(b[3]-b[1])*SQ/h);if(!best||m<best.m)best={m,a,b}}
-  C.ca=Math.cos(best.a);C.sa=Math.sin(best.a);const[x,y]=xy((best.b[0]+best.b[2])/2,(best.b[1]+best.b[3])/2+(TOP()-LOW())/2/P*best.m/SQ);all={x,y,m:best.m};radarAt=xy((best.b[0]+best.b[2])/2,(best.b[1]+best.b[3])/2);radarM=Math.max((best.b[2]-best.b[0])/114,(best.b[3]-best.b[1])*SQ/66)}
-let radarAt=[0,0],radarM=50;
-const near=()=>Math.min(all.m,SZ/clamp(W/3.9,92,168)),clampC=()=>{C.x=clamp(C.x,Math.min(...xs),Math.max(...xs));C.y=clamp(C.y,Math.min(...ys),Math.max(...ys));C.m=clamp(C.m,1.15,all.m)};
-new ResizeObserver(()=>{const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;const first=!all;const D=devicePixelRatio||1;P=Math.max(2,Math.floor(1.5*D),Math.ceil(w*D/900))/D;W=Math.ceil(w/P);H=Math.ceil(h/P);gl.width=W;gl.height=H;gl.style.width=W*P+'px';gl.style.height=H*P+'px';img=new ImageData(new Uint8ClampedArray(X.memory.buffer,X.pixels(),W*H*4),W,H);
-  const wasAll=all&&C.m>=all.m*.99;whole();if(first){const h=T[33];C.x=xs[h.i]+60;C.y=ys[h.i]+120;C.m=near()}else if(wasAll)Object.assign(C,all);clampC();drawYear();frame(0)}).observe(stage);
-const to=(x,y)=>{const[u,v]=uv(x,y),[a,b]=uv(C.x,C.y);return[(u-a)/C.m*P+W*P/2,H*P/2-(v-b)*SQ/C.m*P]};
-const from=(px,py,c=C)=>{const[a,b]=uv(c.x,c.y);return xy(a+(px-W*P/2)/P*c.m,b-(py-H*P/2)/P*c.m/SQ)};
-const cell=new Map(T.map(t=>[t.q+','+t.r,t.i]));
-function pick(e){const b=gl.getBoundingClientRect(),[x,y]=from(e.clientX-b.left,e.clientY-b.top),r=y/(1.5*R),q=x/SZ-r/2;let a=Math.round(q),b2=Math.round(r);const c=Math.round(-q-r),da=Math.abs(a-q),db=Math.abs(b2-r),dc=Math.abs(c+q+r);if(da>db&&da>dc)a=-b2-c;else if(db>dc)b2=-a-c;const i=cell.get(a+','+b2);return i===undefined?-1:i}
-function zoomBy(k,px=W*P/2,py=H*P/2){goal=null;const[x,y]=from(px,py);C.m=clamp(C.m*k,1.15,all.m);const[x2,y2]=from(px,py);C.x+=x-x2;C.y+=y-y2;clampC();mark();wake()}
-const travel=g=>{goal={...g,k:0,a:{...C}};if(calm){Object.assign(C,g);goal=null}mark();wake()};
-const mark=()=>{const w=(goal||C).m>=all.m*.99;$('#all').setAttribute('aria-pressed',w);stage.classList.toggle('all',w)};
-$('#zin').onclick=()=>zoomBy(.7);$('#zout').onclick=()=>zoomBy(1.43);$('#all').onclick=()=>C.m<all.m*.99?travel(all):travel({x:C.x,y:C.y,m:near()});
-/* one finger or the mouse drags, two fingers zoom */
-const pts=new Map();let down=null;
-gl.addEventListener('pointerdown',e=>{goal=null;pts.set(e.pointerId,[e.clientX,e.clientY]);gl.setPointerCapture(e.pointerId);down=pts.size===1&&e.button===0?[e.clientX,e.clientY,false]:null});
-gl.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(p){const b=gl.getBoundingClientRect();if(pts.size===2){const o=[...pts].find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(p[0]-o[0],p[1]-o[1]),d1=Math.hypot(e.clientX-o[0],e.clientY-o[1]);if(d1>10)zoomBy(d0/d1,(e.clientX+o[0])/2-b.left,(e.clientY+o[1])/2-b.top)}
-   else if(!down||down[2]||Math.hypot(e.clientX-down[0],e.clientY-down[1])>7){if(down&&!down[2]){down[2]=true;p[0]=down[0];p[1]=down[1]}const[u,v]=uv(C.x,C.y),[x,y]=xy(u-(e.clientX-p[0])/P*C.m,v+(e.clientY-p[1])/P*C.m/SQ);C.x=x;C.y=y;clampC();wake()}else return;
-   p[0]=e.clientX;p[1]=e.clientY}
-  if(e.pointerType==='touch'||p)return;const i=pick(e);if(i!==hover){hover=i;aim()}});
-const lift=e=>{pts.delete(e.pointerId);const d=down;down=null;if(e.type==='pointerup'&&d&&!d[2])tap(pick(e),e.pointerType==='touch')};
-gl.addEventListener('pointerup',lift);gl.addEventListener('pointercancel',lift);gl.addEventListener('pointerleave',()=>{hover=-1;aim()});gl.addEventListener('contextmenu',e=>e.preventDefault());
-gl.addEventListener('wheel',e=>{e.preventDefault();const b=gl.getBoundingClientRect();zoomBy(Math.exp(clamp(e.deltaY,-120,120)*.0022),e.clientX-b.left,e.clientY-b.top)},{passive:false});
-let rd=false;const jump=e=>{const b=rad.getBoundingClientRect(),[a,c]=uv(...radarAt),[x,y]=xy(a+((e.clientX-b.left)/b.width-.5)*120*radarM,c-((e.clientY-b.top)/b.height-.5)*72*radarM/SQ);if(C.m>=all.m*.99)C.m=near();goal=null;C.x=x;C.y=y;clampC();mark();wake()};
-rad.addEventListener('pointerdown',e=>{rd=true;rad.setPointerCapture(e.pointerId);jump(e)});rad.addEventListener('pointermove',e=>rd&&jump(e));for(const k of['pointerup','pointercancel'])rad.addEventListener(k,()=>rd=false);
-
-function aim(){const i=hover>=0&&!busy&&!over?hover:sel,ids=i<0?[]:kit&&!S.built[i]||i===sel&&S.built[i]?[i,...T[i].near]:[i];for(let j=0;j<n;j++)st[j*10+8]=0;ids.forEach((j,k)=>st[j*10+8]=k?1:2);wake()}
-function paint(){const KI={bus:1,trees:2,drain:3,clinic:4};for(const t of T){const o=t.i*10,b=S.built[t.i];if(!busy)A[t.i].to=S.cond[t.i]/10;st[o+1]=st[o+2]=0;
-   if(kit&&!busy){if(kit==='clinic'){st[o+1]=4;st[o+2]=G.healed(T,S,t.i)?0:2}else{const m=lensMonth(kit),h=G.KIT[kit].stops;st[o+1]=G.HAZ.indexOf(h)+1;st[o+2]=m<0?0:short(t.i,h,m)}}
-   st[o+3]=b?KI[b.k]:0;st[o+4]=b?clamp(S.m-b.m,0,2):0;st[o+5]=S.gift[t.i]?1:0}aim()}
-const place=(i,k,pop)=>{if(pop&&!calm){A[i].vy=70}wake()},unplace=()=>wake(),gift=()=>wake();
-function reset(){for(const a of A){a.to=1;a.next=undefined;a.delay=0}}
-function strike(r){const o=xs.map((x,i)=>[uv(x,ys[i])[0],i]).sort((a,b)=>a[0]-b[0]);o.forEach(([,i],j)=>{const a=A[i];a.delay=calm?0:j/n*.8;a.next=S.cond[i]/10;a.hit=r.was[i]-S.cond[i]});wake()}
-/* the month's weather, from its real figures */
-const BACK=[0x6fb3b8,0xa99a94,0xe0a868,0x5a7f9c];let air={smog:0,heat:0,wet:0,b:0},airTo=air;
-function weather(m,on){const M=G.MONTHS[m];airTo={smog:M.smog*(on?4:1.3),heat:M.heat*(on?4:1),wet:on?M.rain*3:M.rain>1?4:M.rain>0?1:0,b:M.heat>1?2:M.rain>1?3:M.smog>1?1:0};air.b=airTo.b;wake()}
-let dirty=true;const wake=()=>{dirty=true};
-function frame(dt){if(!img)return;for(let i=0;i<n;i++){const a=A[i];if(a.next!==undefined){a.delay-=dt;if(a.delay<=0){a.to=a.next;a.next=undefined;if(!calm)a.vy=a.hit>0?50+a.hit*16:a.hit<0?-40:0}}
-    a.v=calm?a.to:a.v+(a.to-a.v)*Math.min(1,dt*6);if(dt){a.vy+=(-a.y*190-a.vy*13)*Math.min(dt,.05);a.y+=a.vy*Math.min(dt,.05);if(Math.abs(a.y)+Math.abs(a.vy)<.6)a.y=a.vy=0}st[i*10]=Math.round(a.v*100);st[i*10+7]=Math.round(clamp(a.y,-9,9))}
-  for(const k of['smog','heat','wet'])air[k]=calm?airTo[k]:air[k]+(airTo[k]-air[k])*Math.min(1,dt*3);
-  if(goal){goal.k=Math.min(1,goal.k+dt*2.4);const k=goal.k*goal.k*(3-2*goal.k);C.x=mix(goal.a.x,goal.x,k);C.y=mix(goal.a.y,goal.y,k);C.m=1/mix(1/goal.a.m,1/goal.m,k);if(goal.k>=1){goal=null;mark()}}
-  X.view(W,H,C.x,C.y,C.m,C.ca,C.sa);X.render(calm?1000:Math.round(t0*1000)%8e6,calm?0:dt,BACK[air.b],Math.round(air.smog*(kit?.4:1)),Math.round(air.heat*(kit?.4:1)),Math.round(air.wet));cx2.putImageData(img,0,0);
-  X.radar(radarAt[0],radarAt[1],radarM);rx.putImageData(rimg,0,0);dirty=false}
-const loop=now=>{const s=now/1000,dt=s-last;if(dirty||pts.size||!calm&&dt>=.032||calm&&(goal||A.some(a=>a.next!==undefined))){last=s;t0+=Math.min(dt,.1);frame(Math.min(dt,.1))}requestAnimationFrame(loop)};
-return{C,pick,paint,place,unplace,gift,strike,weather,reset,wake,frame,X,width:()=>SZ/C.m*P,zoom:i=>travel({x:xs[i],y:ys[i],m:Math.min(near(),SZ/46)}),zoomBy,toggle:()=>$('#all').click(),
- home(){const g=goal||C;saved={x:g.x,y:g.y,m:g.m};travel(all)},back(){if(saved){travel(saved);saved=null}},run:()=>{last=performance.now()/1000;requestAnimationFrame(loop)},
- at:i=>{const b=gl.getBoundingClientRect(),p=to(xs[i],ys[i]);return[b.left+p[0],b.top+p[1]]},
- show(i){const p=to(xs[i],ys[i]),m=70;if(p[0]<m||p[1]<TOP()||p[0]>W*P-m||p[1]>H*P-m)travel({x:xs[i],y:ys[i],m:C.m})},
- go(dx,dy){if(sel<0)return pick({clientX:gl.getBoundingClientRect().left+W*P/2,clientY:gl.getBoundingClientRect().top+H*P/2})<0?33:pick({clientX:gl.getBoundingClientRect().left+W*P/2,clientY:gl.getBoundingClientRect().top+H*P/2});const p=this.at(sel);let b=sel,bv=.35;for(const j of T[sel].near){const o=this.at(j),L=Math.hypot(o[0]-p[0],o[1]-p[1]),v=((o[0]-p[0])*dx+(o[1]-p[1])*dy)/L;if(v>bv){bv=v;b=j}}return b}}
-}
-
+/* ---------- the board ---------- */
+/*SCENE*/
 /* ---------- keys ---------- */
 addEventListener('keydown',e=>{if(!S||$('#intro').open||$('#over').open||e.altKey)return;if((e.ctrlKey||e.metaKey)&&e.key==='z'){const l=Object.keys(S.built).filter(i=>S.built[i].m===S.m).pop();if(l!==undefined)undo(+l);e.preventDefault();return}if(e.ctrlKey||e.metaKey)return;
   const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
@@ -348,7 +175,7 @@ const boot=async data=>{drawYear();$('#intro').showModal();$('#start').disabled=
   V=await board();for(const i in S.built)V.place(+i,S.built[i].k,false);for(const i in S.gift)V.gift(+i);V.weather(S.m,false);V.run();refresh();
   if(resumed&&(S.m>0||Object.keys(S.built).length))$('#start').textContent='Carry on in '+G.MONTHS[S.m].name;
   window.claude?.hot?.snapshot(()=>({S,best}));window.jp={T,get S(){return S},V,end:endMonth,choose,tap}
- }catch(e){console.error(e);$('#lens').textContent='The city could not load. This browser may be blocking WebAssembly';$('#start').textContent='Close'}
+ }catch(e){console.error(e);$('#lens').textContent='The board could not load. Reloading the page may help';$('#start').textContent='Close'}
  $('#start').disabled=false};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
 }
